@@ -1,0 +1,19 @@
+[app]
+name = "Don't Care AI"
+version = "0.1.0"
+
+[model]
+target_weight_size_mb = 25
+architecture = "decoder-only-transformer"
+context_length = 512
+vocab_size_target = 8192
+quantization_target = "int8"
+
+[features]
+web_search = true
+deep_answering = true
+coding_assistance = true
+
+[trigno]
+# Trigno is a separate agent; this is only the future dataset import location.
+dataset_directory = "data/trigno"
