@@ -64,15 +64,18 @@ impl ModelConfig {
 
     /// Parameter count for this exact configuration.
     ///
-    /// Per layer: attention 4*d*d, MLP d*ff + ff*d, two RMSNorm gains 2*d.
-    /// Tied embeddings contribute `vocab*d` once.
+    /// Mirrors `TransformerConfig::param_count`, which is the layout
+    /// `checkpoint_v4` writes and validates against: attention 4*d*d,
+    /// MLP 2*d*ff (GELU-tanh) or 3*d*ff (SwiGLU gate), two norms with gain and
+    /// bias each = 4*d, tied embeddings `vocab*d`, and a position table only
+    /// when absolute positions are used (RoPE stores none).
     pub fn param_count(&self) -> usize {
         let d = self.hidden_size;
         let ff = self.ffn_hidden_size;
-        // 4*d*d attention, 2*d*ff MLP, 4*d for two norms (gain + bias each).
-        let per_layer = 4 * d * d + 2 * d * ff + 4 * d;
+        let mlp = if self.activation == "swiglu" { 3 * d * ff } else { 2 * d * ff };
+        let per_layer = 4 * d * d + mlp + 4 * d;
         let emb = if self.tie_embeddings { self.vocab_size * d } else { 2 * self.vocab_size * d };
-        let pos = self.vocab_size * 0 + self.context_length * d; // position table (absolute only)
+        let pos = if self.positional_encoding == "absolute_learned" { self.context_length * d } else { 0 };
         let final_norm = 2 * d; // final norm gain + bias
         emb + pos + self.num_layers * per_layer + final_norm
     }

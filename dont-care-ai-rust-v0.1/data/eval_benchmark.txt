@@ -1,0 +1,33 @@
+1. How many bytes are in 3.5 KiB?
+2. A copper wire carries 2.0 A for 30 minutes. How many coulombs pass a point in the circuit?
+3. A car accelerates uniformly from rest to 27 m/s in 9.0 s. What is the acceleration in m/s^2?
+4. Newtons second law of motion: what equation relates force, mass and acceleration?
+5. Why is the voltage across capacitors in parallel the same, while the charge may differ?
+6. A transformer has 480 primary turns and 60 secondary turns. Is it step-up or step-down, and what is the turns ratio?
+7. What is the SI unit of electric potential difference, and what is it equal to in terms of energy and charge?
+8. Convert 0x7B (hexadecimal) to decimal.
+9. A right triangle has legs of 9 and 12. What is the hypotenuse?
+10. What is the derivative of sin(x) cos(x) with respect to x?
+11. State the integral from 0 to 1 of 6x^2 dx.
+12. A fair 8-sided die is rolled once. What is the probability of rolling a prime number?
+13. A rectangle has a perimeter of 34 cm and a length of 11 cm. What is its width?
+14. Write a Python function `is_palindrome(s: str) -> bool` that ignores case and non-alphanumeric characters.
+15. Write a Rust function `clamp_i32(x: i32, lo: i32, hi: i32) -> i32` without using `i32::clamp`.
+16. In JavaScript, explain how to deep-copy a nested object without a library.
+17. In C, what does `const char * const p` mean?
+18. Which of these satisfies the equation 2x + 9 = 23: (A) x = 7 (B) x = 11 (C) x = 16 (D) x = 5
+19. Explain the difference between a process and a thread.
+20. What is the time complexity of binary search on a sorted array of n elements, and why?
+21. How does a hash table handle collisions?
+22. Which HTTP status code means the request has been permanently moved to a different URI?
+23. Describe what happens, step by step, when you type a URL into a browser and press Enter.
+24. Write a C function `int count_bits(unsigned n)` that counts the set bits of n.
+25. The earth orbits the sun at about 30 km/s. Express this speed in m/s.
+26. If a train travels 180 km in 2 hours 15 minutes, what is its average speed in km/h?
+27. What is the remainder when 987654 is divided by 8?
+28. Sum the first 40 positive even integers.
+29. Why does a 64-bit float lose precision when adding a very small number to a very large one?
+30. Define idempotent operation in distributed systems and give one example.
+31. In Rust, what is the difference between `&str` and `String`, and when should each be used?
+32. What is an API? Answer in one or two sentences.
+33. Name two differences between machine learning and traditional software.

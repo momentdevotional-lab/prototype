@@ -1,5 +1,6 @@
 //! Tokenizer, decoder-only Transformer, training and inference implementation.
 pub mod nn;
+pub mod int8;
 pub mod transformer;
 
 #[derive(Debug, Clone)]

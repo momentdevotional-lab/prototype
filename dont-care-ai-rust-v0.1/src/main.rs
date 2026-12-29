@@ -1,4 +1,5 @@
 mod config;
+pub mod arch;
 mod core;
 pub mod model;
 pub mod tensor;
@@ -19,6 +20,7 @@ pub mod checkpoint;
 pub mod openrouter;
 pub mod train;
 pub mod generate;
+pub mod eval;
 pub mod harvest_docs;
 
 use std::{env, process::ExitCode};
@@ -444,6 +446,66 @@ fn computer_cmd(args: &[String]) -> ExitCode {
     }
 }
 
+fn eval_cmd(args: &[String]) -> ExitCode {
+    let ckpt = match arg_opt(args, "--ckpt") {
+        Some(v) => v,
+        None => { eprintln!("eval: --ckpt FILE is required"); return ExitCode::FAILURE; }
+    };
+    let tok = match arg_opt(args, "--tokenizer") {
+        Some(v) => v,
+        None => { eprintln!("eval: --tokenizer FILE is required"); return ExitCode::FAILURE; }
+    };
+    let bench = arg_opt(args, "--benchmark").unwrap_or_else(|| "data/eval_benchmark.txt".to_string());
+    let refs = arg_opt(args, "--references").unwrap_or_else(|| "data/eval_reference.txt".to_string());
+    let max_new: usize = arg_opt(args, "--max-new").and_then(|v| v.parse().ok()).unwrap_or(64);
+    let json = format!("{}.items.json", ckpt);
+    let bm = match eval::load(&bench, &refs) {
+        Ok(b) => b,
+        Err(e) => { eprintln!("benchmark: {e}"); return ExitCode::FAILURE; }
+    };
+    let t0 = std::time::Instant::now();
+    let scored = if ckpt.ends_with(".i8.bin") {
+        eval::run_int8(&ckpt, &tok, &bm, max_new)
+    } else {
+        eval::run(&ckpt, &tok, &bm, max_new)
+    };
+    match scored {
+        Ok(s) => {
+            println!("checkpoint      {ckpt}");
+            println!("questions       {}", s.total);
+            println!("correct         {}", s.correct);
+            println!("accuracy        {:.3}", s.accuracy());
+            println!("empty outputs   {}", s.empty_outputs);
+            println!("elapsed         {:.1}s", t0.elapsed().as_secs_f64());
+            for it in &s.items {
+                let mark = if it.correct { "PASS" } else { "fail" };
+                let first = eval::first_answer_line(&it.output);
+                let shown: String = first.chars().take(70).collect();
+                println!("{mark} | {:<58} | ref {:<18} | got {:?}", trunc(&it.question, 58), trunc(&it.reference, 18), shown);
+            }
+            let items: Vec<String> = s.items.iter().map(|i| {
+                format!("{{\"question\":{},\"reference\":{},\"output\":{},\"correct\":{}}}",
+                    jstr(&i.question), jstr(&i.reference), jstr(&i.output), i.correct)
+            }).collect();
+            if let Err(e) = std::fs::write(&json, format!("{{\"checkpoint\":{},\"correct\":{},\"total\":{},\"items\":[{}]}}",
+                    jstr(&ckpt), s.correct, s.total, items.join(","))) {
+                eprintln!("warning: could not write {json}: {e}");
+            }
+            ExitCode::SUCCESS
+        }
+        Err(e) => { eprintln!("eval failed: {e}"); ExitCode::FAILURE }
+    }
+}
+
+fn trunc(s: &str, n: usize) -> String {
+    let t: String = s.chars().take(n).collect();
+    if s.chars().count() > n { format!("{t}…") } else { t }
+}
+
+fn jstr(s: &str) -> String {
+    format!("\"{}\"", openrouter::serde_jsonish::escape(s))
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|a| a == "--help" || a == "-h") { help(); return ExitCode::SUCCESS; }
@@ -451,6 +513,7 @@ fn main() -> ExitCode {
     if args.len() > 1 && args[1] == "train" { return train_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "train2" { return train2_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "generate" { return generate_cmd(&args[2..]); }
+    if args.len() > 1 && args[1] == "eval" { return eval_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "harvest" { return harvest_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "web" { return web_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "tool" { return tool_cmd(&args[2..]); }
