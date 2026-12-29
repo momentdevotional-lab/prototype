@@ -143,12 +143,16 @@ token; there is no default. System directories (`bin`, `etc`, `lib`, `sbin`,
 - Commands run as **root** inside the chroot. No unprivileged uid is available
   because user namespaces are blocked on this platform.
 - The X display is shared with the host, so GUI applications are host binaries.
-- Namespaces are genuinely unavailable here: `unshare` fails with `EINVAL`
-  because the Android kernel blocks `CLONE_NEWUSER`/`CLONE_NEWNS`.
+- On the original Android/PRoot device, namespaces are unavailable because its
+  kernel blocks `CLONE_NEWUSER`/`CLONE_NEWNS`. Namespace availability must be
+  probed on each Linux host; it is not implied by this chroot.
 
-For **untrusted** code, use `src/sandbox.rs` instead, which probes for a real
-isolation backend (bubblewrap/nsjail/firejail) and **refuses to execute when
-none is found** — it never falls back to running on the host.
+For **untrusted** code, use `src/sandbox.rs`, which probes bubblewrap,
+nsjail, or firejail and **refuses to execute when none actually works** — it
+never falls back to running on the host. On hosts with bubblewrap and user
+namespaces, it mounts the runtime read-only, exposes only the requested
+workspace for writes, and unshares the network. Other hosts may still lack a
+working backend and will refuse execution.
 
 The AI's computer is for a *trusted* agent operating with a controlled,
 auditable interface. Do not run hostile third-party code in it.

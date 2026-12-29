@@ -9,22 +9,24 @@
 //! # What this module actually does
 //!
 //! 1. **Backend probe.**  It looks for a maintained isolation mechanism
-//!    (bubblewrap, firejail, nsjail, podman, docker) and verifies it actually
+//!    (bubblewrap, nsjail, firejail) and verifies it actually
 //!    works by running a probe, not by checking for a binary name.
 //! 2. **Fail closed.**  If no backend passes the probe, `run` returns
 //!    [`SandboxError::BackendUnavailable`] and **no process is spawned**.  There
 //!    is deliberately no fallback path that runs on the host.
 //! 3. **Allowlist only.**  Executables come from a fixed set; arguments are
 //!    never assembled into a shell string and `sh -c` is never used.
-//! 4. **Defence in depth (only when a backend exists).**  The command runs as an
-//!    unprivileged uid inside a disposable directory, with wall-clock, output
-//!    and address-space limits.
+//! 4. **Defence in depth (only when a backend exists).**  Bubblewrap exposes
+//!    system runtimes read-only, gives the process only its requested workspace,
+//!    disables networking, and runs with wall-clock and output bounds.
 //!
 //! # What this module does NOT do
 //!
 //! On platforms where namespaces are unavailable — Android/PRoot being the
 //! notable one — it cannot create a sandbox at all, and it says so.  It is not
-//! "production safe"; it is safe-by-refusal.  See `docs/SANDBOX.md`.
+//! a hardened multi-tenant execution service; it still relies on the host
+//! kernel and does not impose cgroup memory or process-count limits. See
+//! `docs/SANDBOX.md`.
 
 use std::collections::BTreeSet;
 use std::io::Read;
@@ -188,12 +190,35 @@ impl Backend {
     /// Argument prefix that puts a command inside the backend's sandbox.
     fn prefix(&self) -> Vec<String> {
         match self.name.as_str() {
-            "bubblewrap" => vec![
-                "bwrap".into(), "--unshare-all".into(), "--die-with-parent".into(),
-                "--ro-bind".into(), "/usr".into(), "/usr".into(),
-                "--ro-bind".into(), "/lib".into(), "/lib".into(),
-                "--tmpfs".into(), "/tmp".into(),
-            ],
+            "bubblewrap" => {
+                let mut args = vec![
+                    "bwrap".into(),
+                    "--unshare-all".into(),
+                    "--die-with-parent".into(),
+                    "--ro-bind".into(),
+                    "/usr".into(),
+                    "/usr".into(),
+                    "--ro-bind".into(),
+                    "/lib".into(),
+                    "/lib".into(),
+                ];
+                if Path::new("/lib64").exists() {
+                    args.extend([
+                        "--ro-bind".into(),
+                        "/lib64".into(),
+                        "/lib64".into(),
+                    ]);
+                }
+                args.extend([
+                    "--proc".into(),
+                    "/proc".into(),
+                    "--dev".into(),
+                    "/dev".into(),
+                    "--tmpfs".into(),
+                    "/tmp".into(),
+                ]);
+                args
+            }
             "nsjail" => vec![
                 "nsjail".into(), "-Mo".into(), "--disable_proc".into(),
                 "--iface_no_lo".into(), "--time_limit".into(), "20".into(), "--".into(),
@@ -263,6 +288,29 @@ fn which(binary: &str) -> Option<PathBuf> {
     None
 }
 
+fn add_bubblewrap_workspace(prefix: &mut Vec<String>, workspace: &Path) {
+    prefix.extend([
+        "--dir".into(),
+        "/workspace".into(),
+        "--bind".into(),
+        workspace.display().to_string(),
+        "/workspace".into(),
+        "--chdir".into(),
+        "/workspace".into(),
+    ]);
+}
+
+fn bubblewrap_arg(arg: &str, workspace: &Path) -> String {
+    let path = Path::new(arg);
+    match path.strip_prefix(workspace) {
+        Ok(relative) => {
+            let mounted = Path::new("/workspace").join(relative);
+            mounted.display().to_string()
+        }
+        Err(_) => arg.to_string(),
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SandboxOutput {
     pub stdout: String,
@@ -296,8 +344,15 @@ pub fn run(req: &SandboxRequest) -> RunOutcome {
         Ok(b) => b,
         Err(e) => return RunOutcome::Refused(e),
     };
+    let workspace = match req.workspace.canonicalize() {
+        Ok(path) => path,
+        Err(error) => return RunOutcome::Refused(SandboxError::Io(format!("workspace: {error}"))),
+    };
 
     let mut prefix = backend.prefix();
+    if backend.name == "bubblewrap" {
+        add_bubblewrap_workspace(&mut prefix, &req.workspace);
+    }
     // The first element of the prefix is the backend binary itself; validation
     // of the *payload* already happened above.
     let program = prefix.remove(0);
@@ -307,12 +362,21 @@ pub fn run(req: &SandboxRequest) -> RunOutcome {
     }
     cmd.arg(&req.executable);
     for a in &req.args {
-        cmd.arg(a);
+        if backend.name == "bubblewrap" {
+            cmd.arg(bubblewrap_arg(a, &workspace));
+        } else {
+            cmd.arg(a);
+        }
     }
-    cmd.current_dir(&req.workspace);
+    cmd.current_dir("/");
     cmd.env_clear();
     cmd.env("PATH", "/usr/bin:/bin");
-    cmd.env("HOME", &req.workspace);
+    let home = if backend.name == "bubblewrap" {
+        "/workspace".to_string()
+    } else {
+        req.workspace.display().to_string()
+    };
+    cmd.env("HOME", home);
     cmd.stdin(Stdio::null());
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
@@ -337,9 +401,25 @@ fn validate_workspace(ws: &Path) -> Result<(), SandboxError> {
         return Err(SandboxError::Invalid(format!("{} is not a directory", canon.display())));
     }
     // Refuse to sandbox directly in a system directory.
-    for forbidden in ["/", "/etc", "/usr", "/bin", "/sbin", "/root"] {
-        if canon == Path::new(forbidden) {
-            return Err(SandboxError::Invalid(format!("refusing to use {forbidden} as workspace")));
+    for forbidden in [
+        "/",
+        "/etc",
+        "/usr",
+        "/bin",
+        "/sbin",
+        "/lib",
+        "/lib64",
+        "/root",
+        "/proc",
+        "/sys",
+        "/dev",
+    ] {
+        let forbidden = Path::new(forbidden);
+        if canon == forbidden || (forbidden != Path::new("/") && canon.starts_with(forbidden)) {
+            return Err(SandboxError::Invalid(format!(
+                "refusing to use system path {} as workspace",
+                canon.display()
+            )));
         }
     }
     Ok(())
@@ -350,19 +430,16 @@ fn wait_bounded(
     budget: Duration,
     started: Instant,
 ) -> Result<SandboxOutput, SandboxError> {
-    let mut out_buf = Vec::new();
-    let mut err_buf = Vec::new();
-    if let Some(mut s) = child.stdout.take() {
-        let _ = s.read_to_end(&mut out_buf);
-    }
-    if let Some(mut s) = child.stderr.take() {
-        let _ = s.read_to_end(&mut err_buf);
-    }
+    let stdout = child.stdout.take()
+        .map(|stream| std::thread::spawn(move || drain_bounded(stream)));
+    let stderr = child.stderr.take()
+        .map(|stream| std::thread::spawn(move || drain_bounded(stream)));
     loop {
         match child.try_wait() {
             Ok(Some(status)) => {
-                let truncated = out_buf.len() > MAX_OUTPUT_BYTES || err_buf.len() > MAX_OUTPUT_BYTES;
-                if out_buf.len() > MAX_OUTPUT_BYTES || err_buf.len() > MAX_OUTPUT_BYTES {
+                let (out_buf, out_len) = join_output(stdout)?;
+                let (err_buf, err_len) = join_output(stderr)?;
+                if out_len > MAX_OUTPUT_BYTES || err_len > MAX_OUTPUT_BYTES {
                     return Err(SandboxError::OutputTooLarge(MAX_OUTPUT_BYTES));
                 }
                 return Ok(SandboxOutput {
@@ -370,19 +447,48 @@ fn wait_bounded(
                     stderr: String::from_utf8_lossy(&err_buf).to_string(),
                     exit_code: status.code(),
                     duration_ms: started.elapsed().as_millis(),
-                    truncated,
+                    truncated: false,
                 });
             }
             Ok(None) => {
                 if started.elapsed() > budget {
                     let _ = child.kill();
                     let _ = child.wait();
+                    let _ = join_output(stdout);
+                    let _ = join_output(stderr);
                     return Err(SandboxError::Timeout(budget.as_millis() as u64));
                 }
                 std::thread::sleep(Duration::from_millis(10));
             }
             Err(e) => return Err(SandboxError::Io(format!("wait: {e}"))),
         }
+    }
+}
+
+fn drain_bounded<R: Read>(mut stream: R) -> Result<(Vec<u8>, usize), std::io::Error> {
+    let mut retained = Vec::with_capacity(MAX_OUTPUT_BYTES + 1);
+    let mut total = 0usize;
+    let mut chunk = [0u8; 8 * 1024];
+    loop {
+        let count = stream.read(&mut chunk)?;
+        if count == 0 {
+            return Ok((retained, total));
+        }
+        total = total.saturating_add(count);
+        let remaining = (MAX_OUTPUT_BYTES + 1).saturating_sub(retained.len());
+        retained.extend_from_slice(&chunk[..count.min(remaining)]);
+    }
+}
+
+fn join_output(
+    reader: Option<std::thread::JoinHandle<Result<(Vec<u8>, usize), std::io::Error>>>,
+) -> Result<(Vec<u8>, usize), SandboxError> {
+    match reader {
+        Some(reader) => reader
+            .join()
+            .map_err(|_| SandboxError::Io("sandbox output reader panicked".into()))?
+            .map_err(|error| SandboxError::Io(format!("read sandbox output: {error}"))),
+        None => Ok((Vec::new(), 0)),
     }
 }
 
@@ -479,6 +585,52 @@ mod tests {
             (Ok(b), RunOutcome::Refused(e)) => panic!("backend {} present but run refused: {e}", b.name),
             (Ok(_), RunOutcome::Rejected(e)) => panic!("unexpected rejection: {e}"),
         }
+    }
+
+    #[test]
+    fn bubblewrap_mounts_only_the_requested_workspace() {
+        if probe().is_err() {
+            return;
+        }
+        let workspace = ws();
+        std::fs::write(workspace.join("sandbox-visible.txt"), "workspace only").unwrap();
+        let req = SandboxRequest::new("cat", &["sandbox-visible.txt".into()], &workspace).unwrap();
+        match run(&req) {
+            RunOutcome::Ran(output) => {
+                assert_eq!(output.exit_code, Some(0));
+                assert_eq!(output.stdout, "workspace only");
+            }
+            other => panic!("bubblewrap should run the workspace-bound read: {other:?}"),
+        }
+        let absolute_file = workspace.join("sandbox-visible.txt");
+        let req = SandboxRequest::new(
+            "cat",
+            &[absolute_file.to_string_lossy().into_owned()],
+            &workspace,
+        )
+        .unwrap();
+        match run(&req) {
+            RunOutcome::Ran(output) => assert_eq!(output.stdout, "workspace only"),
+            other => panic!("bubblewrap should remap absolute workspace paths: {other:?}"),
+        }
+
+        let outside_path = std::fs::canonicalize("/etc/passwd").unwrap();
+        assert!(matches!(
+            SandboxRequest::new(
+                "cat",
+                &[outside_path.to_string_lossy().into_owned()],
+                &workspace
+            ),
+            Err(SandboxError::PathEscaped(_))
+        ));
+    }
+
+    #[test]
+    fn sandbox_output_reader_caps_retained_bytes() {
+        let payload = vec![b'x'; MAX_OUTPUT_BYTES + 128];
+        let (retained, total) = drain_bounded(std::io::Cursor::new(payload)).unwrap();
+        assert_eq!(retained.len(), MAX_OUTPUT_BYTES + 1);
+        assert_eq!(total, MAX_OUTPUT_BYTES + 128);
     }
 
     #[test]
