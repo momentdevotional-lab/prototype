@@ -3,6 +3,7 @@ pub mod arch;
 mod core;
 pub mod model;
 pub mod tensor;
+pub mod fast;
 mod bpe;
 pub mod realtime;
 pub mod tools;

@@ -21,7 +21,11 @@
 //! Inference uses an incremental KV cache so decoding does not recompute the
 //! prefix.  Training uses a full forward/backward over a window.
 
-use crate::tensor::{add_into, mm, mm_abt, mm_atb, scatter_add_rows, Mat, Rng};
+// The matmul family is provided by `fast`, whose kernels are verified equal to
+// the reference implementations in `tensor` (see `fast::tests`) and fall back
+// to single-threaded execution when threads are unavailable.
+use crate::fast::{mm, mm_abt, mm_atb};
+use crate::tensor::{add_into, scatter_add_rows, Mat, Rng};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TransformerConfig {
