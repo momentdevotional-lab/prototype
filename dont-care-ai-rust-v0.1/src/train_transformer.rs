@@ -190,8 +190,7 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
     for step in start_step..=args.steps {
         let w = &tr[(step - 1) % tr.len()];
         match transformer::train_step(&mut p, &cfg, &mut opt, &w.ids, &w.mask, args.lr, args.clip) {
-            Ok((loss, pre)) => {
-                last_train = loss;
+            Ok((_, pre)) => {
                 if pre > args.clip {
                     clip_events += 1;
                 }
@@ -207,6 +206,7 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
         }
 
         if step % args.eval_every == 0 || step == args.steps {
+            last_train = transformer::eval_loss(&p, &cfg, &tr_refs);
             let v = transformer::eval_loss(&p, &cfg, &va_refs);
             println!("step {step:>6}/{steps} train={last_train:.4} val={v:.4}",
                      steps = args.steps);
@@ -428,6 +428,19 @@ mod tests {
         let tokenizer_before = std::fs::read(&tokenizer_path).unwrap();
         let latest = format!("{out}/latest.bin");
         assert!(std::path::Path::new(&format!("{latest}.adamw")).exists());
+        let trained = checkpoint_v4::load(&latest).unwrap();
+        let bpe = Bpe::load(&tokenizer_path).unwrap();
+        let train_refs: Vec<(Vec<usize>, Vec<bool>)> = pack_windows(
+            &train_rows,
+            &bpe,
+            model.context_length,
+        )
+        .into_iter()
+        .map(|w| (w.ids, w.mask))
+        .collect();
+        let measured_train = transformer::eval_loss(&trained.p, &trained.cfg, &train_refs);
+        assert!((first.last_train - measured_train).abs() < 1e-6);
+        assert!((trained.train_loss - measured_train).abs() < 1e-6);
 
         let resumed = run(
             &model,
