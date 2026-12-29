@@ -34,6 +34,7 @@ pub struct TransformerConfig {
     pub d: usize,
     pub n_layers: usize,
     pub n_heads: usize,
+    pub n_kv_heads: usize,
     pub d_ff: usize,
     pub eps: f32,
     pub norm: NormKind,
@@ -84,6 +85,7 @@ impl TransformerConfig {
             d: m.hidden_size,
             n_layers: m.num_layers,
             n_heads: m.num_heads,
+            n_kv_heads: m.num_kv_heads,
             // SwiGLU needs a gate projection; the config's ff size is the
             // hidden width, and the gate matches it.
             d_ff: m.ffn_hidden_size,
@@ -101,6 +103,10 @@ impl TransformerConfig {
         self.d / self.n_heads
     }
 
+    pub fn kv_dim(&self) -> usize {
+        self.n_kv_heads * self.head_dim()
+    }
+
     pub fn validate(&self) -> Result<(), String> {
         if self.vocab < 256 || self.vocab > 65_536 {
             return Err(format!("vocab {} outside [256, 65536]", self.vocab));
@@ -116,6 +122,14 @@ impl TransformerConfig {
         }
         if self.d % self.n_heads != 0 {
             return Err(format!("d {} not divisible by n_heads {}", self.d, self.n_heads));
+        }
+        if self.n_kv_heads == 0 || self.n_kv_heads > self.n_heads
+            || self.n_heads % self.n_kv_heads != 0
+        {
+            return Err(format!(
+                "n_kv_heads {} must be a positive divisor of n_heads {}",
+                self.n_kv_heads, self.n_heads
+            ));
         }
         if self.head_dim() % 2 != 0 && self.position == PosKind::Rope {
             return Err(format!(
@@ -137,7 +151,7 @@ impl TransformerConfig {
 
     /// Exact parameter count matching this implementation.
     ///
-    /// Per layer: Wq,Wk,Wv,Wo = 4*d*d, MLP = 2*d*d_ff (GELU) or 3*d*d_ff
+    /// Per layer: Wq/Wo = 2*d*d, Wk/Wv = 2*d*kv_dim, MLP = 2*d*d_ff (GELU) or 3*d*d_ff
     /// (SwiGLU gate), two norms each with gain AND bias = 4*d.  The bias term
     /// is counted even for RMSNorm because the parameter is still materialised
     /// (as zeros) so the checkpoint layout is identical across norm kinds.
@@ -145,7 +159,7 @@ impl TransformerConfig {
         let d = self.d;
         let ff = self.d_ff;
         let mlp = if self.activation == ActKind::SwiGlu { 3 * d * ff } else { 2 * d * ff };
-        let per_layer = 4 * d * d + mlp + 4 * d;
+        let per_layer = 2 * d * d + 2 * d * self.kv_dim() + mlp + 4 * d;
         let emb = if self.tie_embeddings { self.vocab * d } else { 2 * self.vocab * d };
         let pos = if self.position == PosKind::LearnedAbsolute { self.ctx * d } else { 0 };
         // Final norm gain + bias = 2*d.
@@ -202,8 +216,8 @@ impl Params {
                 ln1_g: g1,
                 ln1_b: b1,
                 wq: Mat::randn(d, d, std, rng),
-                wk: Mat::randn(d, d, std, rng),
-                wv: Mat::randn(d, d, std, rng),
+                wk: Mat::randn(d, cfg.kv_dim(), std, rng),
+                wv: Mat::randn(d, cfg.kv_dim(), std, rng),
                 wo: Mat::randn(d, d, std, rng),
                 ln2_g: g2,
                 ln2_b: b2,
@@ -415,8 +429,8 @@ pub struct KvCache {
 impl KvCache {
     pub fn new(cfg: &TransformerConfig) -> Self {
         KvCache {
-            k: (0..cfg.n_layers).map(|_| Mat::zeros(0, cfg.d)).collect(),
-            v: (0..cfg.n_layers).map(|_| Mat::zeros(0, cfg.d)).collect(),
+            k: (0..cfg.n_layers).map(|_| Mat::zeros(0, cfg.kv_dim())).collect(),
+            v: (0..cfg.n_layers).map(|_| Mat::zeros(0, cfg.kv_dim())).collect(),
             pos: 0,
         }
     }
@@ -432,7 +446,7 @@ mod tests {
 
     fn tiny() -> TransformerConfig {
         TransformerConfig {
-            vocab: 256, ctx: 16, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 256, ctx: 16, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 4, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         }
@@ -442,7 +456,7 @@ mod tests {
     fn config_maps_every_documented_setting() {
         let app = crate::config::ModelConfig {
             vocab_size: 512, context_length: 32, hidden_size: 64, num_layers: 3,
-            num_heads: 4, ffn_hidden_size: 128, positional_encoding: "rope".into(),
+            num_heads: 4, num_kv_heads: 2, ffn_hidden_size: 128, positional_encoding: "rope".into(),
             norm: "layernorm".into(), activation: "swiglu".into(),
             tie_embeddings: false, quantization: "int8".into(), target_weight_size_mb: 25,
         };
@@ -450,6 +464,7 @@ mod tests {
         assert_eq!(c.vocab, 512);
         assert_eq!(c.n_layers, 3);
         assert_eq!(c.n_heads, 4);
+        assert_eq!(c.n_kv_heads, 2);
         assert_eq!(c.d_ff, 128);
         assert_eq!(c.norm, NormKind::LayerNorm);
         assert_eq!(c.activation, ActKind::SwiGlu);
@@ -592,6 +607,7 @@ fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer, offset: usize)
     let t = xn.r;
     let d = cfg.d;
     let h = cfg.n_heads;
+    let kv_heads = cfg.n_kv_heads;
     let hd = cfg.head_dim();
     let mut q = mm(xn, &l.wq);
     let mut k = mm(xn, &l.wk);
@@ -599,7 +615,7 @@ fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer, offset: usize)
     if cfg.position == PosKind::Rope {
         let (cos, sin) = rope_table(t, hd, offset);
         rope_apply(&mut q, h, &cos, &sin, 0, 1.0);
-        rope_apply(&mut k, h, &cos, &sin, 0, 1.0);
+        rope_apply(&mut k, kv_heads, &cos, &sin, 0, 1.0);
     }
 
     let mut probs = Mat::zeros(t, t);
@@ -608,13 +624,14 @@ fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer, offset: usize)
 
     for head in 0..h {
         let off = head * hd;
+        let kv_off = (head / (h / kv_heads)) * hd;
         // scores for this head
         let mut s = Mat::zeros(t, t);
         for i in 0..t {
             for j in 0..=i {
                 let mut acc = 0.0f32;
                 for e in 0..hd {
-                    acc += q.at(i, off + e) * k.at(j, off + e);
+                    acc += q.at(i, off + e) * k.at(j, kv_off + e);
                 }
                 s.set(i, j, acc * scale);
             }
@@ -643,7 +660,7 @@ fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer, offset: usize)
             for e in 0..hd {
                 let mut acc = 0.0f32;
                 for j in 0..=i {
-                    acc += s.at(i, j) * v.at(j, off + e);
+                    acc += s.at(i, j) * v.at(j, kv_off + e);
                 }
                 attn.set(i, off + e, acc);
             }
@@ -855,17 +872,18 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
 
         // multi-head attention backward
         let mut dq = Mat::zeros(t, d);
-        let mut dk = Mat::zeros(t, d);
-        let mut dv = Mat::zeros(t, d);
+        let mut dk = Mat::zeros(t, cfg.kv_dim());
+        let mut dv = Mat::zeros(t, cfg.kv_dim());
         for head in 0..h {
             let off = head * hd;
+            let kv_off = (head / (h / cfg.n_kv_heads)) * hd;
             // Recompute this head's probabilities from cached q,k.
             let mut s = Mat::zeros(t, t);
             for i in 0..t {
                 for j in 0..=i {
                     let mut acc = 0.0f32;
                     for e in 0..hd {
-                        acc += lc.q.at(i, off + e) * lc.k.at(j, off + e);
+                        acc += lc.q.at(i, off + e) * lc.k.at(j, kv_off + e);
                     }
                     s.set(i, j, acc * scale);
                 }
@@ -884,7 +902,7 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
                 for j in 0..=i {
                     let mut acc = 0.0f32;
                     for e in 0..hd {
-                        acc += dattn_out.at(i, off + e) * lc.v.at(j, off + e);
+                        acc += dattn_out.at(i, off + e) * lc.v.at(j, kv_off + e);
                     }
                     dP.set(i, j, acc);
                 }
@@ -895,7 +913,7 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
                     for i in 0..t {
                         if j <= i { acc += s.at(i, j) * dattn_out.at(i, off + e); }
                     }
-                    dv.set(j, off + e, acc);
+                    dv.set(j, kv_off + e, dv.at(j, kv_off + e) + acc);
                 }
             }
             // softmax backward
@@ -908,11 +926,11 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
             for i in 0..t {
                 for e in 0..hd {
                     let mut acc_q = 0.0f32;
-                    for j in 0..=i { acc_q += dS.at(i, j) * lc.k.at(j, off + e); }
+                    for j in 0..=i { acc_q += dS.at(i, j) * lc.k.at(j, kv_off + e); }
                     dq.set(i, off + e, acc_q * scale);
                     let mut acc_k = 0.0f32;
                     for j2 in i..t { acc_k += dS.at(j2, i) * lc.q.at(j2, off + e); }
-                    dk.set(i, off + e, acc_k * scale);
+                    dk.set(i, kv_off + e, dk.at(i, kv_off + e) + acc_k * scale);
                 }
             }
         }
@@ -921,7 +939,7 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
         if cfg.position == PosKind::Rope {
             let (cos, sin) = rope_table(t, hd, 0);
             rope_apply(&mut dq, h, &cos, &sin, 0, -1.0);
-            rope_apply(&mut dk, h, &cos, &sin, 0, -1.0);
+            rope_apply(&mut dk, cfg.n_kv_heads, &cos, &sin, 0, -1.0);
         }
 
         gl.wq = mm_atb(&lc.xn1, &dq);
@@ -990,7 +1008,7 @@ mod grad_tests {
 
     fn small(norm: NormKind, act: ActKind, pos: PosKind, tie: bool) -> TransformerConfig {
         TransformerConfig {
-            vocab: 256, ctx: 8, d: 16, n_layers: 2, n_heads: 2, d_ff: 24,
+            vocab: 256, ctx: 8, d: 16, n_layers: 2, n_heads: 2, n_kv_heads: 1, d_ff: 24,
             eps: 1e-5, norm, activation: act, position: pos, tie_embeddings: tie,
         }
     }
@@ -1091,7 +1109,7 @@ mod consistency_tests {
     #[test]
     fn attention_paths_agree() {
         let cfg = TransformerConfig {
-            vocab: 256, ctx: 8, d: 16, n_layers: 1, n_heads: 2, d_ff: 24,
+            vocab: 256, ctx: 8, d: 16, n_layers: 1, n_heads: 2, n_kv_heads: 1, d_ff: 24,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         };
@@ -1189,7 +1207,7 @@ mod convergence_tests {
     #[test]
     fn training_reduces_loss() {
         let cfg = TransformerConfig {
-            vocab: 256, ctx: 12, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 256, ctx: 12, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 2, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         };
@@ -1227,7 +1245,7 @@ mod convergence_tests {
     #[test]
     fn training_with_adam_reduces_loss() {
         let cfg = TransformerConfig {
-            vocab: 256, ctx: 10, d: 32, n_layers: 1, n_heads: 4, d_ff: 48,
+            vocab: 256, ctx: 10, d: 32, n_layers: 1, n_heads: 4, n_kv_heads: 2, d_ff: 48,
             eps: 1e-5, norm: NormKind::LayerNorm, activation: ActKind::SwiGlu,
             position: PosKind::Rope, tie_embeddings: false,
         };
@@ -1396,7 +1414,7 @@ mod train_tests {
 
     fn cfg() -> TransformerConfig {
         TransformerConfig {
-            vocab: 256, ctx: 16, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 256, ctx: 16, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 2, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         }
@@ -1441,6 +1459,8 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
 {
     let d = cfg.d;
     let h = cfg.n_heads;
+    let kv_heads = cfg.n_kv_heads;
+    let kv_dim = cfg.kv_dim();
     let hd = cfg.head_dim();
     let scale = 1.0 / (hd as f32).sqrt();
     let pos = cache.pos;
@@ -1468,12 +1488,12 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
         if cfg.position == PosKind::Rope {
             let (cos, sin) = rope_table(1, hd, pos);
             rope_apply(&mut q, h, &cos, &sin, 0, 1.0);
-            rope_apply(&mut k_new, h, &cos, &sin, 0, 1.0);
+            rope_apply(&mut k_new, kv_heads, &cos, &sin, 0, 1.0);
         }
 
         // Grow the cache by one row.
-        let mut k = Mat::zeros(pos + 1, d);
-        let mut v = Mat::zeros(pos + 1, d);
+        let mut k = Mat::zeros(pos + 1, kv_dim);
+        let mut v = Mat::zeros(pos + 1, kv_dim);
         for i in 0..pos {
             k.row_mut(i).copy_from_slice(cache.k[li].row(i));
             v.row_mut(i).copy_from_slice(cache.v[li].row(i));
@@ -1484,6 +1504,7 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
         let mut attn = Mat::zeros(1, d);
         for head in 0..h {
             let off = head * hd;
+            let kv_off = (head / (h / kv_heads)) * hd;
             let qrow = q.row(0);
             let mut scores = vec![0.0f32; pos + 1];
             let mut mx = f32::NEG_INFINITY;
@@ -1491,7 +1512,7 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
                 let krow = k.row(j);
                 let mut acc = 0.0f32;
                 for e in 0..hd {
-                    acc += qrow[off + e] * krow[off + e];
+                    acc += qrow[off + e] * krow[kv_off + e];
                 }
                 scores[j] = acc * scale;
                 if scores[j] > mx {
@@ -1507,7 +1528,7 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
             for e in 0..hd {
                 let mut acc = 0.0f32;
                 for j in 0..=pos {
-                    acc += scores[j] * inv * v.at(j, off + e);
+                    acc += scores[j] * inv * v.at(j, kv_off + e);
                 }
                 attn.set(0, off + e, acc);
             }
@@ -1591,7 +1612,7 @@ mod kv_decode_tests {
 
     fn cfg() -> TransformerConfig {
         TransformerConfig {
-            vocab: 96, ctx: 20, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 96, ctx: 20, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 2, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         }
@@ -1634,5 +1655,37 @@ mod kv_decode_tests {
             assert!(step_argmax(&p, &c, 1, &mut cache).is_some());
         }
         assert!(step_argmax(&p, &c, 1, &mut cache).is_none(), "must stop at ctx");
+    }
+}
+
+#[cfg(test)]
+mod performance_benchmarks {
+    use super::*;
+
+    #[test]
+    #[ignore = "manual 1,024-token grouped-query attention benchmark"]
+    fn benchmark_target_attention() {
+        let cfg = TransformerConfig {
+            vocab: 256,
+            ctx: 1_024,
+            d: 512,
+            n_layers: 1,
+            n_heads: 8,
+            n_kv_heads: 4,
+            d_ff: 3_216,
+            eps: 1e-5,
+            norm: NormKind::RmsNorm,
+            activation: ActKind::SwiGlu,
+            position: PosKind::Rope,
+            tie_embeddings: true,
+        };
+        let mut rng = Rng::new(92);
+        let p = Params::init(&cfg, &mut rng);
+        let xn = Mat::randn(cfg.ctx, cfg.d, 0.5, &mut rng);
+        let start = std::time::Instant::now();
+        let (_, _, _, _, out, _) = attention_fwd(&cfg, &xn, &p.layers[0], 0);
+        let elapsed = start.elapsed().as_secs_f64();
+        assert!(out.d.iter().all(|x| x.is_finite()));
+        println!("target GQA attention (ctx=1024, 8q/4kv): {elapsed:.3}s");
     }
 }

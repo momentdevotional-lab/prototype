@@ -347,8 +347,8 @@ fn train2_cmd(args: &[String]) -> ExitCode {
         Err(e) => { eprintln!("data: {e}"); return ExitCode::FAILURE; }
     };
     println!("corpus: {} train / {} val examples", tr.len(), va.len());
-    println!("arch:   {}L x {}d x {}h, ffn {}, ctx {}, vocab {}",
-             cfg.model.num_layers, cfg.model.hidden_size, cfg.model.num_heads,
+    println!("arch:   {}L x {}d x {}h/{}kv, ffn {}, ctx {}, vocab {}",
+             cfg.model.num_layers, cfg.model.hidden_size, cfg.model.num_heads, cfg.model.num_kv_heads,
              cfg.model.ffn_hidden_size, cfg.model.context_length, cfg.model.vocab_size);
     match train_transformer::run(&cfg.model, &tr, &va, &ta) {
         Ok(r) => {
@@ -532,8 +532,8 @@ fn main() -> ExitCode {
             println!("params: {}  ({:.2} MB at {})", m.param_count(), m.serialized_mb(), m.quantization);
             println!("target: {} MB -> {}", m.target_weight_size_mb,
                      if m.fits_target() { "fits" } else { "OVER BUDGET" });
-            println!("arch:   {layers}L x {d}d x {heads}h, ffn {ff}, ctx {ctx}, vocab {v}",
-                     layers = m.num_layers, d = m.hidden_size, heads = m.num_heads,
+            println!("arch:   {layers}L x {d}d x {heads}h/{kv}kv, ffn {ff}, ctx {ctx}, vocab {v}",
+                     layers = m.num_layers, d = m.hidden_size, heads = m.num_heads, kv = m.num_kv_heads,
                      ff = m.ffn_hidden_size, ctx = m.context_length, v = m.vocab_size);
             println!("norm {}, act {}, pos {}, tied {}, quant {}",
                      m.norm, m.activation, m.positional_encoding,

@@ -464,4 +464,20 @@ mod tests {
             assert_eq!(mm(&mats(rows, 0, 1), &Mat::zeros(0, n)).shape(), (rows, n));
         }
     }
+
+    #[test]
+    #[ignore = "manual target-shape matrix multiplication benchmark"]
+    fn benchmark_target_mlp_projection() {
+        let mut rng = crate::tensor::Rng::new(91);
+        let a = Mat::randn(1_024, 512, 0.02, &mut rng);
+        let b = Mat::randn(512, 3_216, 0.02, &mut rng);
+        let start = std::time::Instant::now();
+        let out = mm(&a, &b);
+        let elapsed = start.elapsed().as_secs_f64();
+        let gflops = 2.0 * 1_024.0 * 512.0 * 3_216.0 / elapsed / 1e9;
+        println!(
+            "target MLP projection: {elapsed:.3}s ({gflops:.2} GFLOP/s, checksum {:.5})",
+            out.d[0]
+        );
+    }
 }

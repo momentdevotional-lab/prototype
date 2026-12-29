@@ -21,6 +21,7 @@ pub struct ModelConfig {
     pub hidden_size: usize,
     pub num_layers: usize,
     pub num_heads: usize,
+    pub num_kv_heads: usize,
     pub ffn_hidden_size: usize,
     pub positional_encoding: String,
     pub norm: String,
@@ -48,24 +49,26 @@ impl ModelConfig {
     pub fn defaults() -> Self {
         ModelConfig {
             vocab_size: 8_192,
-            context_length: 512,
+            context_length: 1_024,
             hidden_size: 512,
-            num_layers: 6,
+            num_layers: 8,
             num_heads: 8,
-            ffn_hidden_size: 2_048,
-            positional_encoding: "absolute_learned".to_string(),
+            num_kv_heads: 4,
+            ffn_hidden_size: 3_216,
+            positional_encoding: "rope".to_string(),
             norm: "rmsnorm".to_string(),
-            activation: "gelu_tanh".to_string(),
+            activation: "swiglu".to_string(),
             tie_embeddings: true,
             quantization: "int8".to_string(),
-            target_weight_size_mb: 25,
+            target_weight_size_mb: 64,
         }
     }
 
     /// Parameter count for this exact configuration.
     ///
     /// Mirrors `TransformerConfig::param_count`, which is the layout
-    /// `checkpoint_v4` writes and validates against: attention 4*d*d,
+    /// `checkpoint_v4` writes and validates against grouped-query attention:
+    /// Q/O projections are d*d and K/V projections are d*(d*num_kv_heads/num_heads).
     /// MLP 2*d*ff (GELU-tanh) or 3*d*ff (SwiGLU gate), two norms with gain and
     /// bias each = 4*d, tied embeddings `vocab*d`, and a position table only
     /// when absolute positions are used (RoPE stores none).
@@ -73,7 +76,8 @@ impl ModelConfig {
         let d = self.hidden_size;
         let ff = self.ffn_hidden_size;
         let mlp = if self.activation == "swiglu" { 3 * d * ff } else { 2 * d * ff };
-        let per_layer = 4 * d * d + mlp + 4 * d;
+        let attention = 2 * d * d + 2 * d * d * self.num_kv_heads / self.num_heads;
+        let per_layer = attention + mlp + 4 * d;
         let emb = if self.tie_embeddings { self.vocab_size * d } else { 2 * self.vocab_size * d };
         let pos = if self.positional_encoding == "absolute_learned" { self.context_length * d } else { 0 };
         let final_norm = 2 * d; // final norm gain + bias
@@ -122,6 +126,18 @@ impl ModelConfig {
             return Err(format!(
                 "hidden_size {} not divisible by num_heads {}",
                 self.hidden_size, self.num_heads
+            ));
+        }
+        if self.num_kv_heads == 0 || self.num_kv_heads > self.num_heads {
+            return Err(format!(
+                "num_kv_heads {} outside [1, {}]",
+                self.num_kv_heads, self.num_heads
+            ));
+        }
+        if self.num_heads % self.num_kv_heads != 0 {
+            return Err(format!(
+                "num_heads {} not divisible by num_kv_heads {}",
+                self.num_heads, self.num_kv_heads
             ));
         }
         if self.ffn_hidden_size == 0 || self.ffn_hidden_size > 8_192 {
@@ -212,6 +228,7 @@ pub fn parse(src: &str) -> Result<AppConfig, String> {
             }
             ("model", "num_layers") => cfg.model.num_layers = parse_int(val, n)? as usize,
             ("model", "num_heads") => cfg.model.num_heads = parse_int(val, n)? as usize,
+            ("model", "num_kv_heads") => cfg.model.num_kv_heads = parse_int(val, n)? as usize,
             ("model", "ffn_hidden_size") | ("model", "d_ff") => {
                 cfg.model.ffn_hidden_size = parse_int(val, n)? as usize
             }
@@ -239,6 +256,9 @@ pub fn parse(src: &str) -> Result<AppConfig, String> {
         }
     }
 
+    if !seen.contains_key("model.num_kv_heads") {
+        cfg.model.num_kv_heads = cfg.model.num_heads;
+    }
     cfg.model.validate()?;
     Ok(cfg)
 }
@@ -278,9 +298,10 @@ mod tests {
         let c = AppConfig::defaults();
         assert!(c.model.validate().is_ok());
         assert_eq!(c.model.vocab_size, 8_192);
-        assert_eq!(c.model.context_length, 512);
+        assert_eq!(c.model.context_length, 1_024);
         assert_eq!(c.model.hidden_size, 512);
-        assert_eq!(c.model.num_layers, 6);
+        assert_eq!(c.model.num_layers, 8);
+        assert_eq!(c.model.num_kv_heads, 4);
     }
 
     #[test]
@@ -334,6 +355,14 @@ mod tests {
     }
 
     #[test]
+    fn grouped_kv_heads_must_divide_query_heads() {
+        let e = parse("[model]\nnum_heads = 8\nnum_kv_heads = 3\n").unwrap_err();
+        assert!(e.contains("not divisible"), "got: {e}");
+        let c = parse("[model]\nnum_heads = 8\nnum_kv_heads = 4\n").unwrap();
+        assert_eq!(c.model.num_kv_heads, 4);
+    }
+
+    #[test]
     fn values_actually_apply() {
         let c = parse("[model]\nnum_layers = 2\nhidden_size = 128\nnum_heads = 4\n").unwrap();
         assert_eq!(c.model.num_layers, 2);
@@ -346,7 +375,7 @@ mod tests {
         // d=8, ff=16, layers=1, vocab=256, ctx=4, tied
         let c = ModelConfig {
             vocab_size: 256, context_length: 4, hidden_size: 8, num_layers: 1,
-            num_heads: 2, ffn_hidden_size: 16, positional_encoding: "absolute_learned".into(),
+            num_heads: 2, num_kv_heads: 2, ffn_hidden_size: 16, positional_encoding: "absolute_learned".into(),
             norm: "rmsnorm".into(), activation: "gelu_tanh".into(),
             tie_embeddings: true, quantization: "int8".into(), target_weight_size_mb: 25,
         };
@@ -357,12 +386,11 @@ mod tests {
     }
 
     #[test]
-    fn default_architecture_fits_the_25mb_budget() {
-        // Measured, not assumed: 8192*512 + 512*512 + 6 layers + norms
-        // = 23,337,472 params -> 22.26 MB int8, 11.82 MB q4.  Both under 25 MB.
+    fn default_architecture_fits_declared_weight_budget() {
+        // Tied embeddings, 8 GQA SwiGLU layers, RoPE and RMSNorm.
         let c = ModelConfig::defaults();
-        assert_eq!(c.param_count(), 23_344_128);
-        assert!((c.serialized_mb() - 22.263).abs() < 0.01, "int8 {}", c.serialized_mb());
+        assert_eq!(c.param_count(), 50_021_376);
+        assert!(c.serialized_mb() < 64.0, "int8 {}", c.serialized_mb());
         assert!(c.fits_target(), "defaults must fit");
         // fp16 does NOT fit: this is the honest caveat worth recording.
         let mut f = ModelConfig::defaults();
@@ -375,6 +403,7 @@ mod tests {
         let mut c = ModelConfig::defaults();
         c.hidden_size = 1_024;
         c.num_heads = 8;
+        c.num_kv_heads = 4;
         c.ffn_hidden_size = 4_096;
         c.num_layers = 24;
         assert!(c.validate().is_ok(), "config is legal");

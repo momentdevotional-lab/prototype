@@ -105,7 +105,12 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
     std::fs::create_dir_all(&args.out_dir).map_err(|e| format!("mkdir {}: {e}", args.out_dir))?;
 
     // Tokenizer is built from training text only: validation must not leak.
-    let tok_path = format!("{}/tokenizer.bpe", args.out_dir);
+    let tok_path = if let Some(resume) = &args.resume {
+        let parent = std::path::Path::new(resume).parent().unwrap_or_else(|| std::path::Path::new("."));
+        parent.join("tokenizer.bpe").to_string_lossy().into_owned()
+    } else {
+        format!("{}/tokenizer.bpe", args.out_dir)
+    };
     let mut corpus = String::new();
     for r in train_rows {
         corpus.push_str(&r.prompt);
@@ -116,6 +121,9 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
     let bpe = if std::path::Path::new(&tok_path).exists() {
         Bpe::load(&tok_path).map_err(|e| format!("load tokenizer: {e}"))?
     } else {
+        if args.resume.is_some() {
+            return Err(format!("resume tokenizer missing at {tok_path}; refusing to train or replace it"));
+        }
         let b = Bpe::train(corpus.as_bytes(), mc.vocab_size);
         b.save(&tok_path).map_err(|e| format!("save tokenizer: {e}"))?;
         b
@@ -138,6 +146,12 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
     }
 
     let mut p = transformer::Params::init(&cfg, &mut Rng::new(args.seed));
+    if p.param_count() != cfg.param_count() {
+        return Err(format!(
+            "initialized {} parameters, config requires {}",
+            p.param_count(), cfg.param_count()
+        ));
+    }
     let mut opt = OptState::new(&p);
     let mut start_step = 1usize;
     let mut best_val = f32::INFINITY;
@@ -145,7 +159,7 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
 
     if let Some(path) = &args.resume {
         let l = checkpoint_v4::load(path)?;
-        if l.cfg.vocab != cfg.vocab || l.cfg.d != cfg.d || l.cfg.n_layers != cfg.n_layers {
+        if l.cfg != cfg {
             return Err(format!(
                 "resume config mismatch: checkpoint {:?} vs requested {:?}",
                 l.cfg, cfg
@@ -153,19 +167,21 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
         }
         p = l.p;
         cfg = l.cfg;
-        opt = OptState::new(&p);
+        opt = checkpoint_v4::load_optimizer(&format!("{path}.adamw"), &cfg, &p)?;
         start_step = l.step + 1;
         best_val = l.val_loss;
         println!("resumed from {path} at step {} (val {:.4})", l.step, l.val_loss);
     }
 
+    let tr_refs: Vec<(Vec<usize>, Vec<bool>)> =
+        tr.iter().map(|w| (w.ids.clone(), w.mask.clone())).collect();
     let va_refs: Vec<(Vec<usize>, Vec<bool>)> =
         va.iter().map(|w| (w.ids.clone(), w.mask.clone())).collect();
     let positions_trained: usize =
         tr.iter().map(|w| w.mask.iter().filter(|m| **m).count()).sum();
 
-    let first_train = transformer::eval_loss(&p, &cfg, &va_refs);
-    let first_val = first_train;
+    let first_train = transformer::eval_loss(&p, &cfg, &tr_refs);
+    let first_val = transformer::eval_loss(&p, &cfg, &va_refs);
     let mut last_train = first_train;
     let t0 = Instant::now();
     let mut clip_events = 0usize;
@@ -196,20 +212,29 @@ pub fn run(mc: &ModelConfig, train_rows: &[Example], val_rows: &[Example], args:
                      steps = args.steps);
             let ck = format!("{}/step_{step:06}.bin", args.out_dir);
             checkpoint_v4::save(&ck, &cfg, &p, step, last_train, v)?;
+            checkpoint_v4::save_optimizer(&format!("{ck}.adamw"), &cfg, &opt)?;
             if v < best_val {
                 if std::path::Path::new(&format!("{}/best.bin", args.out_dir)).exists() {
                     let _ = std::fs::copy(
                         format!("{}/best.bin", args.out_dir),
                         format!("{}/best.prev.bin", args.out_dir),
                     );
+                    let _ = std::fs::copy(
+                        format!("{}/best.bin.adamw", args.out_dir),
+                        format!("{}/best.prev.bin.adamw", args.out_dir),
+                    );
                 }
                 std::fs::copy(&ck, format!("{}/best.bin", args.out_dir))
                     .map_err(|e| format!("promote: {e}"))?;
+                std::fs::copy(format!("{ck}.adamw"), format!("{}/best.bin.adamw", args.out_dir))
+                    .map_err(|e| format!("promote optimizer: {e}"))?;
                 best_val = v;
                 best_step = step;
             }
             std::fs::copy(&ck, format!("{}/latest.bin", args.out_dir))
                 .map_err(|e| format!("latest: {e}"))?;
+            std::fs::copy(format!("{ck}.adamw"), format!("{}/latest.bin.adamw", args.out_dir))
+                .map_err(|e| format!("latest optimizer: {e}"))?;
             prune_steps(&args.out_dir, &ck);
         }
     }
@@ -264,6 +289,7 @@ fn prune_steps(dir: &str, keep: &str) {
             let name = e.file_name().to_string_lossy().to_string();
             if name.starts_with("step_") && name.ends_with(".bin") && name != keep_name {
                 let _ = std::fs::remove_file(e.path());
+                let _ = std::fs::remove_file(format!("{}/{}.adamw", dir, name));
             }
         }
     }
@@ -352,5 +378,74 @@ mod tests {
         .unwrap();
         let e = load_corpus(path.to_str().unwrap()).unwrap_err();
         assert!(e.contains("at least 4"), "got: {e}");
+    }
+
+    #[test]
+    fn training_saves_tokenizer_and_resumes_optimizer_state() {
+        let out = std::env::temp_dir().join(format!(
+            "dcai_train_resume_{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&out);
+        let out = out.to_string_lossy().into_owned();
+        let model = ModelConfig {
+            vocab_size: 256,
+            context_length: 16,
+            hidden_size: 16,
+            num_layers: 1,
+            num_heads: 2,
+            num_kv_heads: 1,
+            ffn_hidden_size: 24,
+            positional_encoding: "rope".into(),
+            norm: "rmsnorm".into(),
+            activation: "swiglu".into(),
+            tie_embeddings: true,
+            quantization: "int8".into(),
+            target_weight_size_mb: 1,
+        };
+        let train_rows = vec![
+            row("train-a", "Explain ownership", "Ownership controls access to data."),
+            row("train-b", "Explain borrowing", "Borrowing shares data without transferring ownership."),
+        ];
+        let val_rows = vec![row(
+            "val-a",
+            "Explain lifetimes",
+            "Lifetimes describe how long references remain valid.",
+        )];
+        let args = TrainArgs {
+            out_dir: out.clone(),
+            steps: 1,
+            lr: 0.01,
+            seed: 71,
+            clip: 1.0,
+            eval_every: 1,
+            resume: None,
+        };
+        let first = run(&model, &train_rows, &val_rows, &args).unwrap();
+        assert!(first.first_train.is_finite() && first.first_val.is_finite());
+        assert_ne!(first.first_train, first.first_val);
+        let tokenizer_path = format!("{out}/tokenizer.bpe");
+        let tokenizer_before = std::fs::read(&tokenizer_path).unwrap();
+        let latest = format!("{out}/latest.bin");
+        assert!(std::path::Path::new(&format!("{latest}.adamw")).exists());
+
+        let resumed = run(
+            &model,
+            &train_rows,
+            &val_rows,
+            &TrainArgs {
+                steps: 2,
+                resume: Some(latest.clone()),
+                ..args
+            },
+        )
+        .unwrap();
+        assert_eq!(checkpoint_v4::load(&latest).unwrap().step, 2);
+        let restored = checkpoint_v4::load(&latest).unwrap();
+        let opt = checkpoint_v4::load_optimizer(&format!("{latest}.adamw"), &restored.cfg, &restored.p)
+            .unwrap();
+        assert_eq!(opt.step, 2);
+        assert_eq!(resumed.params, model.param_count());
+        assert_eq!(std::fs::read(tokenizer_path).unwrap(), tokenizer_before);
     }
 }

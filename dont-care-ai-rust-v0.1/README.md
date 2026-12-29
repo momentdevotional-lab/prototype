@@ -2,14 +2,17 @@
 
 **Don't Care AI** is your independent AI model/application project. **Trigno** is a separate teaching agent.
 
-## Included in this starter
-- Dependency-free Rust CLI scaffold
-- Project/module boundaries for model, web search, deep answering, coding, and Trigno dataset import
+## Included
+- Dependency-free Rust CLI and byte-level BPE tokenizer
+- Decoder-only causal Transformer with RoPE, RMSNorm, SwiGLU, full backward propagation, AdamW, checkpoints, and incremental generation
+- JSONL corpus cleaning, train/validation split, and corpus-based training commands
+- Project/module boundaries for search, coding, and Trigno dataset import
 - Default configuration and architecture documentation
-- Architecture artwork in `assets/`
 
-## Not implemented yet
-This is a starting scaffold, not a trained AI. It does not yet contain neural-network layers, tokenizer, training/backpropagation, model weights, live web search, API clients, or a code-execution sandbox. The 25 MB figure is a target for future quantized weights, not the size of this ZIP or a guarantee of capability.
+The default decoder configuration has 50,021,376 trainable parameters. The
+repository does not include pretrained model weights; the configured model
+must be trained on a local corpus. Quantized weight-size targets are estimates
+until an actual checkpoint is written and measured.
 
 ## Requirements and run
 Install Rust (`rustc` and `cargo`), then:

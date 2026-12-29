@@ -223,7 +223,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
         std::fs::create_dir_all(dir).unwrap();
         let cfg = TransformerConfig {
-            vocab: 512, ctx: 32, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 512, ctx: 32, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 2, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         };
@@ -267,7 +267,7 @@ mod tests {
         // silently paired with this checkpoint.  Build a minimal checkpoint with
         // a small vocab and pair it with a genuinely larger tokenizer.
         let small_cfg = TransformerConfig {
-            vocab: 256, ctx: 16, d: 16, n_layers: 1, n_heads: 2, d_ff: 32,
+            vocab: 256, ctx: 16, d: 16, n_layers: 1, n_heads: 2, n_kv_heads: 1, d_ff: 32,
             eps: 1e-5, norm: cfgv.norm, activation: cfgv.activation,
             position: cfgv.position, tie_embeddings: true,
         };
@@ -294,7 +294,7 @@ mod tests {
         // collapses.  The report must expose that rather than hide it.
         let dir = "/tmp/dcai_gen_xf3";
         let cfgt = TransformerConfig {
-            vocab: 512, ctx: 16, d: 16, n_layers: 1, n_heads: 2, d_ff: 32,
+            vocab: 512, ctx: 16, d: 16, n_layers: 1, n_heads: 2, n_kv_heads: 1, d_ff: 32,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         };
@@ -318,7 +318,7 @@ mod tests {
     fn sampling_with_temperature_avoids_pure_collapse_more_often() {
         let dir = "/tmp/dcai_gen_xf4";
         let cfgt = TransformerConfig {
-            vocab: 512, ctx: 24, d: 32, n_layers: 2, n_heads: 4, d_ff: 64,
+            vocab: 512, ctx: 24, d: 32, n_layers: 2, n_heads: 4, n_kv_heads: 2, d_ff: 64,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::LearnedAbsolute, tie_embeddings: true,
         };

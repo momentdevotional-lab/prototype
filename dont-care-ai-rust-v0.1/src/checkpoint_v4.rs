@@ -16,14 +16,17 @@
 //! before a single float is trusted, and the checksum covers the whole body so
 //! truncation and corruption are both rejected.
 
-use crate::model::transformer::{ActKind, Layer, NormKind, Params, PosKind, TransformerConfig};
+use crate::model::transformer::{self, ActKind, Layer, NormKind, Params, PosKind, TransformerConfig};
 use crate::tensor::Mat;
-use std::io::Write;
+use std::io::{BufReader, BufWriter, Read, Write};
 
 const MAGIC: &[u8; 8] = b"DCAICKP4";
 const VERSION: u32 = 4;
 const TRAILER: &[u8; 4] = b"CKS4";
 const HEADER: usize = 68;
+const OPT_MAGIC: &[u8; 8] = b"DCAIOPT1";
+const OPT_VERSION: u32 = 1;
+const OPT_TRAILER: &[u8; 4] = b"OPS1";
 
 pub struct LoadedV4 {
     pub cfg: TransformerConfig,
@@ -153,7 +156,9 @@ pub fn save(
     put_u32(&mut b, cfg.d_ff as u32);
     put_u32(&mut b, norm_code(cfg.norm));
     put_u32(&mut b, act_code(cfg.activation));
-    let flags = pos_code(cfg.position) | if cfg.tie_embeddings { 0x100 } else { 0 };
+    let flags = pos_code(cfg.position)
+        | if cfg.tie_embeddings { 0x100 } else { 0 }
+        | ((cfg.n_kv_heads as u32) << 16);
     put_u32(&mut b, flags);
     b.extend_from_slice(&cfg.eps.to_le_bytes());
     put_u32(&mut b, step as u32);
@@ -192,6 +197,229 @@ pub fn save(
     Ok(b.len())
 }
 
+fn crc_update(mut crc: u32, bytes: &[u8]) -> u32 {
+    for &byte in bytes {
+        crc ^= byte as u32;
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+        }
+    }
+    crc
+}
+
+fn write_checked(w: &mut BufWriter<std::fs::File>, crc: &mut u32, bytes: &[u8])
+    -> Result<(), String>
+{
+    w.write_all(bytes).map_err(|e| format!("write optimizer checkpoint: {e}"))?;
+    *crc = crc_update(*crc, bytes);
+    Ok(())
+}
+
+fn write_u32_checked(w: &mut BufWriter<std::fs::File>, crc: &mut u32, value: u32)
+    -> Result<(), String>
+{
+    write_checked(w, crc, &value.to_le_bytes())
+}
+
+fn write_optimizer_mats(
+    w: &mut BufWriter<std::fs::File>,
+    crc: &mut u32,
+    mats: &[&Mat],
+) -> Result<(), String> {
+    let mut bytes = Vec::with_capacity(64 * 1024);
+    for m in mats {
+        write_u32_checked(w, crc, m.r as u32)?;
+        write_u32_checked(w, crc, m.c as u32)?;
+        for chunk in m.d.chunks(16 * 1024) {
+            bytes.clear();
+            for value in chunk {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            write_checked(w, crc, &bytes)?;
+        }
+    }
+    Ok(())
+}
+
+/// Persist AdamW moments separately from model weights so large optimizer
+/// states can be written without constructing a second 400 MB byte buffer.
+pub fn save_optimizer(path: &str, cfg: &TransformerConfig, opt: &transformer::OptState)
+    -> Result<usize, String>
+{
+    cfg.validate()?;
+    if opt.m.param_count() != cfg.param_count() || opt.v.param_count() != cfg.param_count() {
+        return Err("optimizer parameter layout does not match config".into());
+    }
+    if !opt.beta1.is_finite() || !opt.beta2.is_finite()
+        || !opt.eps.is_finite() || !opt.wd.is_finite()
+    {
+        return Err("non-finite AdamW hyperparameter".into());
+    }
+    let mut total = 0usize;
+    let mut crc = u32::MAX;
+    let tmp = format!("{path}.tmp");
+    if let Some(dir) = std::path::Path::new(path).parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("mkdir: {e}"))?;
+    }
+    let file = std::fs::File::create(&tmp).map_err(|e| format!("create {tmp}: {e}"))?;
+    let mut w = BufWriter::new(file);
+    let mut header = Vec::with_capacity(84);
+    header.extend_from_slice(OPT_MAGIC);
+    put_u32(&mut header, OPT_VERSION);
+    for value in [
+        cfg.vocab as u32,
+        cfg.ctx as u32,
+        cfg.d as u32,
+        cfg.n_layers as u32,
+        cfg.n_heads as u32,
+        cfg.n_kv_heads as u32,
+        cfg.d_ff as u32,
+        norm_code(cfg.norm),
+        act_code(cfg.activation),
+        pos_code(cfg.position) | if cfg.tie_embeddings { 0x100 } else { 0 },
+    ] {
+        put_u32(&mut header, value);
+    }
+    header.extend_from_slice(&cfg.eps.to_le_bytes());
+    header.extend_from_slice(&(opt.step as u64).to_le_bytes());
+    header.extend_from_slice(&opt.beta1.to_le_bytes());
+    header.extend_from_slice(&opt.beta2.to_le_bytes());
+    header.extend_from_slice(&opt.eps.to_le_bytes());
+    header.extend_from_slice(&opt.wd.to_le_bytes());
+    put_u32(&mut header, opt.m.mats().len() as u32);
+    write_checked(&mut w, &mut crc, &header)?;
+    total += header.len();
+    let m = opt.m.mats();
+    let v = opt.v.mats();
+    write_optimizer_mats(&mut w, &mut crc, &m)?;
+    write_optimizer_mats(&mut w, &mut crc, &v)?;
+    total += m.iter().chain(v.iter()).map(|m| 8 + m.numel() * 4).sum::<usize>();
+    let trailer = (!crc).to_le_bytes();
+    w.write_all(&trailer).map_err(|e| format!("write optimizer checksum: {e}"))?;
+    w.write_all(OPT_TRAILER).map_err(|e| format!("write optimizer trailer: {e}"))?;
+    total += 8;
+    w.flush().map_err(|e| format!("flush optimizer checkpoint: {e}"))?;
+    w.get_ref().sync_all().map_err(|e| format!("sync optimizer checkpoint: {e}"))?;
+    std::fs::rename(&tmp, path).map_err(|e| format!("rename optimizer checkpoint: {e}"))?;
+    Ok(total)
+}
+
+fn read_checked<R: Read>(r: &mut R, crc: &mut u32, bytes: &mut [u8])
+    -> Result<(), String>
+{
+    r.read_exact(bytes).map_err(|e| format!("read optimizer checkpoint: {e}"))?;
+    *crc = crc_update(*crc, bytes);
+    Ok(())
+}
+
+fn read_u32_checked<R: Read>(r: &mut R, crc: &mut u32) -> Result<u32, String> {
+    let mut bytes = [0; 4];
+    read_checked(r, crc, &mut bytes)?;
+    Ok(u32::from_le_bytes(bytes))
+}
+
+fn read_optimizer_mats<R: Read>(
+    r: &mut R,
+    crc: &mut u32,
+    mats: &mut [&mut Mat],
+) -> Result<(), String> {
+    let mut bytes = vec![0u8; 64 * 1024];
+    for m in mats {
+        let shape = (read_u32_checked(r, crc)? as usize, read_u32_checked(r, crc)? as usize);
+        if shape != (m.r, m.c) {
+            return Err(format!(
+                "optimizer matrix shape {}x{} does not match {}x{}",
+                shape.0, shape.1, m.r, m.c
+            ));
+        }
+        for chunk in m.d.chunks_mut(bytes.len() / 4) {
+            let len = chunk.len() * 4;
+            read_checked(r, crc, &mut bytes[..len])?;
+            for (value, raw) in chunk.iter_mut().zip(bytes[..len].chunks_exact(4)) {
+                *value = f32::from_le_bytes(raw.try_into().unwrap());
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Restore AdamW state associated with a model checkpoint. The sidecar header
+/// binds it to the exact architecture and records moments and hyperparameters.
+pub fn load_optimizer(
+    path: &str,
+    cfg: &TransformerConfig,
+    p: &Params,
+) -> Result<transformer::OptState, String> {
+    let file = std::fs::File::open(path).map_err(|e| format!("open optimizer state {path}: {e}"))?;
+    let mut r = BufReader::new(file);
+    let mut crc = u32::MAX;
+    let mut magic = [0; 8];
+    read_checked(&mut r, &mut crc, &mut magic)?;
+    if &magic != OPT_MAGIC {
+        return Err("bad optimizer checkpoint magic".into());
+    }
+    if read_u32_checked(&mut r, &mut crc)? != OPT_VERSION {
+        return Err("unsupported optimizer checkpoint version".into());
+    }
+    let mut got = Vec::with_capacity(10);
+    for _ in 0..10 {
+        got.push(read_u32_checked(&mut r, &mut crc)?);
+    }
+    let flags = pos_code(cfg.position) | if cfg.tie_embeddings { 0x100 } else { 0 };
+    let expected = [
+        cfg.vocab as u32, cfg.ctx as u32, cfg.d as u32, cfg.n_layers as u32,
+        cfg.n_heads as u32, cfg.n_kv_heads as u32, cfg.d_ff as u32,
+        norm_code(cfg.norm), act_code(cfg.activation), flags,
+    ];
+    if got.as_slice() != expected {
+        return Err("optimizer checkpoint architecture mismatch".into());
+    }
+    let mut raw = [0; 8];
+    read_checked(&mut r, &mut crc, &mut raw[..4])?;
+    if f32::from_le_bytes(raw[..4].try_into().unwrap()).to_bits() != cfg.eps.to_bits() {
+        return Err("optimizer checkpoint epsilon mismatch".into());
+    }
+    read_checked(&mut r, &mut crc, &mut raw)?;
+    let step = u64::from_le_bytes(raw) as usize;
+    let mut hyper = [0.0f32; 4];
+    for value in &mut hyper {
+        read_checked(&mut r, &mut crc, &mut raw[..4])?;
+        *value = f32::from_le_bytes(raw[..4].try_into().unwrap());
+    }
+    let count = read_u32_checked(&mut r, &mut crc)? as usize;
+    if count != p.mats().len() {
+        return Err(format!("optimizer tensor count {count} does not match model"));
+    }
+    let mut opt = transformer::OptState::new(p);
+    read_optimizer_mats(&mut r, &mut crc, &mut opt.m.mats_mut())?;
+    read_optimizer_mats(&mut r, &mut crc, &mut opt.v.mats_mut())?;
+    let mut stored_crc = [0; 4];
+    r.read_exact(&mut stored_crc).map_err(|e| format!("read optimizer checksum: {e}"))?;
+    if u32::from_le_bytes(stored_crc) != !crc {
+        return Err("optimizer checkpoint checksum mismatch".into());
+    }
+    let mut trailer = [0; 4];
+    r.read_exact(&mut trailer).map_err(|e| format!("read optimizer trailer: {e}"))?;
+    if &trailer != OPT_TRAILER {
+        return Err("bad optimizer checkpoint trailer".into());
+    }
+    let mut extra = [0; 1];
+    if r.read(&mut extra).map_err(|e| format!("read optimizer trailer: {e}"))? != 0 {
+        return Err("trailing data in optimizer checkpoint".into());
+    }
+    if !(0.0..1.0).contains(&hyper[0]) || !(0.0..1.0).contains(&hyper[1])
+        || !(hyper[2] > 0.0) || !hyper.iter().all(|x| x.is_finite())
+    {
+        return Err("invalid AdamW hyperparameters in optimizer checkpoint".into());
+    }
+    opt.step = step;
+    opt.beta1 = hyper[0];
+    opt.beta2 = hyper[1];
+    opt.eps = hyper[2];
+    opt.wd = hyper[3];
+    Ok(opt)
+}
+
 pub fn load(path: &str) -> Result<LoadedV4, String> {
     let b = std::fs::read(path).map_err(|e| format!("read {path}: {e}"))?;
     parse(&b)
@@ -216,12 +444,15 @@ pub fn parse(b: &[u8]) -> Result<LoadedV4, String> {
         return Err(format!("incompatible version {version}; this reader expects {VERSION}"));
     }
     let flags = rd_u32(b, 44)?;
+    let n_heads = rd_u32(b, 28)? as usize;
+    let encoded_kv_heads = (flags >> 16) as usize;
     let cfg = TransformerConfig {
         vocab: rd_u32(b, 12)? as usize,
         ctx: rd_u32(b, 16)? as usize,
         d: rd_u32(b, 20)? as usize,
         n_layers: rd_u32(b, 24)? as usize,
-        n_heads: rd_u32(b, 28)? as usize,
+        n_heads,
+        n_kv_heads: if encoded_kv_heads == 0 { n_heads } else { encoded_kv_heads },
         d_ff: rd_u32(b, 32)? as usize,
         norm: code_norm(rd_u32(b, 36)?)?,
         activation: code_act(rd_u32(b, 40)?)?,
@@ -360,8 +591,8 @@ fn rebuild(cfg: &TransformerConfig, got: &[(String, Mat)]) -> Result<Params, Str
             ln1_g: take(got, &g("ln1_g"), (d, 1))?,
             ln1_b: take(got, &g("ln1_b"), (d, 1))?,
             wq: take(got, &g("wq"), (d, d))?,
-            wk: take(got, &g("wk"), (d, d))?,
-            wv: take(got, &g("wv"), (d, d))?,
+            wk: take(got, &g("wk"), (d, cfg.kv_dim()))?,
+            wv: take(got, &g("wv"), (d, cfg.kv_dim()))?,
             wo: take(got, &g("wo"), (d, d))?,
             ln2_g: take(got, &g("ln2_g"), (d, 1))?,
             ln2_b: take(got, &g("ln2_b"), (d, 1))?,
@@ -376,6 +607,7 @@ fn rebuild(cfg: &TransformerConfig, got: &[(String, Mat)]) -> Result<Params, Str
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::transformer;
     use crate::tensor::Rng;
 
     fn cfg(norm: NormKind, act: ActKind, pos: PosKind, tie: bool) -> TransformerConfig {
@@ -385,6 +617,7 @@ mod tests {
             d: 16,
             n_layers: 2,
             n_heads: 2,
+            n_kv_heads: 1,
             d_ff: 24,
             eps: 1e-5,
             norm,
@@ -423,6 +656,66 @@ mod tests {
     #[test]
     fn roundtrip_swiglu_untied_rope() {
         roundtrip(cfg(NormKind::LayerNorm, ActKind::SwiGlu, PosKind::Rope, false), "b");
+    }
+
+    #[test]
+    fn optimizer_state_roundtrip_resumes_identically() {
+        let c = cfg(NormKind::RmsNorm, ActKind::SwiGlu, PosKind::Rope, true);
+        let mut p = Params::init(&c, &mut Rng::new(27));
+        let mut opt = transformer::OptState::new(&p);
+        let ids = [3usize, 9, 17, 5];
+        let mask = [true; 4];
+        let before = p.clone();
+        transformer::train_step(&mut p, &c, &mut opt, &ids, &mask, 0.01, 1.0).unwrap();
+        assert!(opt.m.mats().iter().any(|m| m.d.iter().any(|v| *v != 0.0)));
+        assert!(p.mats().iter().zip(before.mats()).any(|(a, b)| a.d != b.d));
+
+        let model_path = "/tmp/dcai_v4_resume.bin";
+        let opt_path = "/tmp/dcai_v4_resume.bin.adamw";
+        save(model_path, &c, &p, 1, 1.0, 1.0).unwrap();
+        save_optimizer(opt_path, &c, &opt).unwrap();
+        let mut loaded = load(model_path).unwrap();
+        let mut restored_opt = load_optimizer(opt_path, &loaded.cfg, &loaded.p).unwrap();
+        assert_eq!(restored_opt.step, opt.step);
+        assert_eq!(restored_opt.beta1, opt.beta1);
+        for (a, b) in restored_opt.m.mats().iter().zip(opt.m.mats()) {
+            assert_eq!(a.d, b.d);
+        }
+        for (a, b) in restored_opt.v.mats().iter().zip(opt.v.mats()) {
+            assert_eq!(a.d, b.d);
+        }
+
+        transformer::train_step(&mut p, &c, &mut opt, &ids, &mask, 0.01, 1.0).unwrap();
+        transformer::train_step(
+            &mut loaded.p, &loaded.cfg, &mut restored_opt, &ids, &mask, 0.01, 1.0
+        ).unwrap();
+        for (a, b) in p.mats().iter().zip(loaded.p.mats()) {
+            assert_eq!(a.d, b.d, "model update must continue identically");
+        }
+        for (a, b) in opt.m.mats().iter().zip(restored_opt.m.mats()) {
+            assert_eq!(a.d, b.d, "Adam first moment must continue identically");
+        }
+        for (a, b) in opt.v.mats().iter().zip(restored_opt.v.mats()) {
+            assert_eq!(a.d, b.d, "Adam second moment must continue identically");
+        }
+    }
+
+    #[test]
+    fn legacy_v4_checkpoint_defaults_to_full_attention_heads() {
+        let mut c = cfg(NormKind::RmsNorm, ActKind::GeluTanh, PosKind::Rope, true);
+        c.n_kv_heads = c.n_heads;
+        let p = Params::init(&c, &mut Rng::new(28));
+        let path = "/tmp/dcai_v4_legacy_mha.bin";
+        save(path, &c, &p, 2, 1.0, 1.0).unwrap();
+        let mut raw = std::fs::read(path).unwrap();
+        let flags = u32::from_le_bytes(raw[44..48].try_into().unwrap()) & 0xFFFF;
+        raw[44..48].copy_from_slice(&flags.to_le_bytes());
+        let crc = crate::checkpoint::crc32(&raw[..raw.len() - 8]);
+        let crc_at = raw.len() - 8;
+        raw[crc_at..crc_at + 4].copy_from_slice(&crc.to_le_bytes());
+        let loaded = parse(&raw).unwrap();
+        assert_eq!(loaded.cfg.n_kv_heads, loaded.cfg.n_heads);
+        assert_eq!(loaded.p.param_count(), c.param_count());
     }
 
     #[test]

@@ -335,23 +335,24 @@ pub fn forward(q: &QParams, cfg: &TransformerConfig, ids: &[usize]) -> Mat {
         let xn1 = norm_vec(&x, &l.ln1_g, &l.ln1_b, cfg.norm, cfg.eps);
         let (qx, xs) = quant_act_rows(&xn1);
         let mut qq = l.wq.proj(&qx, &xs);
-        let mut kk = l.wk.proj(&qx, &xs);
-        let vv = l.wv.proj(&qx, &xs);
+        let mut kk = l.wk.right(&qx, &xs);
+        let vv = l.wv.right(&qx, &xs);
         if cfg.position == PosKind::Rope {
             crate::model::transformer::rope_apply(&mut qq, h, &cos, &sin, 0, 1.0);
-            crate::model::transformer::rope_apply(&mut kk, h, &cos, &sin, 0, 1.0);
+            crate::model::transformer::rope_apply(&mut kk, cfg.n_kv_heads, &cos, &sin, 0, 1.0);
         }
 
         let mut attn = Mat::zeros(t, d);
         for head in 0..h {
             let off = head * hd;
+            let kv_off = (head / (h / cfg.n_kv_heads)) * hd;
             for i in 0..t {
                 let mut scores = vec![0.0f32; i + 1];
                 let mut mx = f32::NEG_INFINITY;
                 for j in 0..=i {
                     let mut acc = 0.0f32;
                     for e in 0..hd {
-                        acc += qq.at(i, off + e) * kk.at(j, off + e);
+                        acc += qq.at(i, off + e) * kk.at(j, kv_off + e);
                     }
                     let sc = acc * scale;
                     scores[j] = sc;
@@ -368,7 +369,7 @@ pub fn forward(q: &QParams, cfg: &TransformerConfig, ids: &[usize]) -> Mat {
                 for e in 0..hd {
                     let mut acc = 0.0f32;
                     for j in 0..=i {
-                        acc += scores[j] * inv * vv.at(j, off + e);
+                        acc += scores[j] * inv * vv.at(j, kv_off + e);
                     }
                     attn.set(i, off + e, acc);
                 }
@@ -541,7 +542,7 @@ pub fn save(path: &str, cfg: &TransformerConfig, q: &QParams, step: usize) -> Re
     } | if cfg.tie_embeddings { 0x100 } else { 0 };
     put_u32(&mut b, flags);
     b.extend_from_slice(&cfg.eps.to_le_bytes());
-    put_u32(&mut b, 0); // reserved, mirrors the v4 header stride
+    put_u32(&mut b, cfg.n_kv_heads as u32); // zero remains the legacy MHA marker
     put_u32(&mut b, step as u32);
 
     write_qm(&mut b, &q.wte);
@@ -589,14 +590,17 @@ pub fn parse(b: &[u8]) -> Result<Int8File, String> {
     if rd_u32(b, 8)? != INT8_VERSION {
         return Err("unsupported int8 version".into());
     }
+    let n_heads = rd_u32(b, 28)? as usize;
+    let n_kv_heads = rd_u32(b, 52)? as usize;
     let cfg = TransformerConfig {
         vocab: rd_u32(b, 12)? as usize,
         ctx: rd_u32(b, 16)? as usize,
         d: rd_u32(b, 20)? as usize,
         n_layers: rd_u32(b, 24)? as usize,
-        n_heads: rd_u32(b, 28)? as usize,
+        n_heads,
+        n_kv_heads: if n_kv_heads == 0 { n_heads } else { n_kv_heads },
         d_ff: rd_u32(b, 32)? as usize,
-        eps: f32::from_le_bytes(b[44..48].try_into().unwrap()),
+        eps: f32::from_le_bytes(b[48..52].try_into().unwrap()),
         norm: match rd_u32(b, 36)? {
             0 => NormKind::RmsNorm,
             1 => NormKind::LayerNorm,
@@ -656,18 +660,55 @@ pub fn parse(b: &[u8]) -> Result<Int8File, String> {
         return Err(format!("payload length {} does not match header {}", o, body_end));
     }
     // Shape checks against the architecture before any inference is allowed.
-    if wte.r != cfg.vocab || wte.c != cfg.d || wte.scale.len() != cfg.vocab {
-        return Err(format!("wte shape {:?} contradicts config", (wte.r, wte.c)));
+    cfg.validate()?;
+    let expect_qmat = |name: &str, m: &QMat, shape: (usize, usize)| -> Result<(), String> {
+        if (m.r, m.c) != shape || m.q.len() != shape.0 * shape.1 || m.scale.len() != shape.0 {
+            return Err(format!(
+                "{name} shape {}x{} contradicts expected {}x{}",
+                m.r, m.c, shape.0, shape.1
+            ));
+        }
+        Ok(())
+    };
+    expect_qmat("wte", &wte, (cfg.vocab, cfg.d))?;
+    expect_qmat(
+        "whead",
+        &whead,
+        if cfg.tie_embeddings { (0, 0) } else { (cfg.vocab, cfg.d) },
+    )?;
+    expect_qmat(
+        "wpe",
+        &wpe,
+        if cfg.position == PosKind::LearnedAbsolute { (cfg.ctx, cfg.d) } else { (0, 0) },
+    )?;
+    if lnf_g.len() != cfg.d || lnf_b.len() != cfg.d {
+        return Err("final norm shape contradicts config".into());
     }
     if layers.len() != cfg.n_layers {
         return Err("layer count mismatch".into());
     }
     for (i, l) in layers.iter().enumerate() {
-        if l.wq.r != cfg.d || l.wq.c != cfg.d || l.w2.r != cfg.d_ff || l.w2.c != cfg.d {
-            return Err(format!("layer {i} shapes contradict config"));
+        for (name, mat, shape) in [
+            ("wq", &l.wq, (cfg.d, cfg.d)),
+            ("wk", &l.wk, (cfg.d, cfg.kv_dim())),
+            ("wv", &l.wv, (cfg.d, cfg.kv_dim())),
+            ("wo", &l.wo, (cfg.d, cfg.d)),
+            ("w1", &l.w1, (cfg.d, cfg.d_ff)),
+            ("w2", &l.w2, (cfg.d_ff, cfg.d)),
+        ] {
+            expect_qmat(&format!("layer {i} {name}"), mat, shape)?;
+        }
+        expect_qmat(
+            &format!("layer {i} w3"),
+            &l.w3,
+            if cfg.activation == ActKind::SwiGlu { (cfg.d, cfg.d_ff) } else { (0, 0) },
+        )?;
+        if l.ln1_g.len() != cfg.d || l.ln1_b.len() != cfg.d
+            || l.ln2_g.len() != cfg.d || l.ln2_b.len() != cfg.d
+        {
+            return Err(format!("layer {i} norm shape contradicts config"));
         }
     }
-    cfg.validate()?;
     Ok(Int8File { cfg, q: QParams { wte, whead, wpe, layers, lnf_g, lnf_b }, step, bytes: b.len(), checksum_verified: true })
 }
 
@@ -679,6 +720,7 @@ mod tests {
     fn cfg() -> TransformerConfig {
         TransformerConfig {
             vocab: 300, ctx: 16, d: 32, n_layers: 2, n_heads: 4, d_ff: 48,
+            n_kv_heads: 2,
             eps: 1e-5, norm: NormKind::RmsNorm, activation: ActKind::GeluTanh,
             position: PosKind::Rope, tie_embeddings: true,
         }
