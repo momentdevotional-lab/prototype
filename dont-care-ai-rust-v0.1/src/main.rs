@@ -25,14 +25,221 @@ pub mod eval;
 pub mod harvest_docs;
 
 use std::{env, process::ExitCode};
+use std::io::Write;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn help() {
-    println!("Don't Care AI {VERSION}\n\nUSAGE:\n  dont-care-ai [--help] [--version] [--config PATH]\n  dont-care-ai train2 --data FILE.jsonl [--config P] [--out DIR] [--steps N] [--lr F]\n                     [--seed N] [--clip F] [--eval-every N] [--resume FILE]\n  dont-care-ai computer [check|exec|write|read|ls|launch|screenshot|vnc]\n  dont-care-ai tool --request JSON [--store FILE]\n  dont-care-ai web --query TEXT [--limit N] [--read IDX]\n  dont-care-ai harvest [--out FILE.jsonl] [--std-version V]\n  dont-care-ai generate --ckpt FILE --tokenizer FILE --prompt TEXT [--max-new N]\n                      [--greedy | --temp F --top-k N] [--tool-with JSON]\n  dont-care-ai train [--out DIR] [--steps N] [--lr F] [--seed N] [--clip F]\n                      [--data FILE.jsonl] [--resume FILE]\n\nRust-only scaffold. `train` runs the SFT/distillation loop on either the\nhand-authored local seed dataset (default) or a --data JSONL corpus\n(no teacher API called, no credits spent).\nLive web search and sandboxed code execution are not implemented yet.");
+    println!(
+        "Don't Care AI {VERSION}\n\nUSAGE:\n  dont-care-ai [--help] [--version] [--config PATH]\n  dont-care-ai train2 --data FILE.jsonl [--config P] [--out DIR] [--steps N] [--lr F]\n                     [--seed N] [--clip F] [--eval-every N] [--resume FILE]\n  dont-care-ai distill --prompts FILE.txt --out FILE.jsonl [--model ID]\n                       [--endpoint URL] [--api-key-env NAME | --no-api-key]\n                       [--limit N] [--max-tokens N] [--temperature F] [--category NAME]\n                       [--system TEXT] [--append]\n  dont-care-ai computer [check|exec|write|read|ls|launch|screenshot|vnc]\n  dont-care-ai tool --request JSON [--store FILE]\n  dont-care-ai web --query TEXT [--limit N] [--read IDX]\n  dont-care-ai harvest [--out FILE.jsonl] [--std-version V]\n  dont-care-ai generate --ckpt FILE --tokenizer FILE --prompt TEXT [--max-new N]\n                      [--greedy | --temp F --top-k N] [--tool-with JSON]\n  dont-care-ai train [--out DIR] [--steps N] [--lr F] [--seed N] [--clip F]\n                      [--data FILE.jsonl] [--resume FILE]\n\n`distill` sends one prompt per nonblank input line to an OpenAI-compatible teacher\nand writes student-trainer JSONL. `train2` trains from that dataset."
+    );
 }
 
 fn arg_opt(args: &[String], key: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
+}
+
+fn distill_cmd(args: &[String]) -> ExitCode {
+    let Some(prompts_path) = arg_opt(args, "--prompts") else {
+        eprintln!("distill: --prompts FILE.txt is required");
+        return ExitCode::FAILURE;
+    };
+    let Some(out_path) = arg_opt(args, "--out") else {
+        eprintln!("distill: --out FILE.jsonl is required");
+        return ExitCode::FAILURE;
+    };
+    let prompts_text = match std::fs::read_to_string(&prompts_path) {
+        Ok(text) => text,
+        Err(error) => {
+            eprintln!("distill: cannot read prompts: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let prompts: Vec<(usize, &str)> = prompts_text
+        .lines()
+        .enumerate()
+        .filter_map(|(index, line)| {
+            let prompt = line.trim();
+            (!prompt.is_empty()).then_some((index + 1, prompt))
+        })
+        .collect();
+    if prompts.is_empty() {
+        eprintln!("distill: prompt file has no nonblank lines");
+        return ExitCode::FAILURE;
+    }
+    if let Some((line, _)) = prompts.iter().find(|(_, prompt)| prompt.len() < 4 || prompt.len() > 8_000) {
+        eprintln!("distill: prompt line {line} must be between 4 and 8000 bytes");
+        return ExitCode::FAILURE;
+    }
+
+    let model = arg_opt(args, "--model")
+        .unwrap_or_else(|| openrouter::TEACHER_MODEL.to_string());
+    let endpoint = arg_opt(args, "--endpoint")
+        .unwrap_or_else(|| openrouter::API_URL.to_string());
+    let limit = match arg_opt(args, "--limit") {
+        Some(value) => match value.parse::<usize>() {
+            Ok(value) if (1..=200).contains(&value) => value,
+            _ => {
+                eprintln!("distill: --limit must be between 1 and 200");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => 20,
+    };
+    let max_tokens = match arg_opt(args, "--max-tokens") {
+        Some(value) => match value.parse::<u32>() {
+            Ok(value) if value > 0 => value,
+            _ => {
+                eprintln!("distill: --max-tokens must be a positive integer");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => 384,
+    };
+    let temperature = match arg_opt(args, "--temperature") {
+        Some(value) => match value.parse::<f32>() {
+            Ok(value) if value.is_finite() && (0.0..=2.0).contains(&value) => value,
+            _ => {
+                eprintln!("distill: --temperature must be between 0 and 2");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => 0.3,
+    };
+    let api_key_env = if args.iter().any(|arg| arg == "--no-api-key") {
+        None
+    } else {
+        Some(arg_opt(args, "--api-key-env").unwrap_or_else(|| {
+            if endpoint == openrouter::API_URL {
+                "OPENROUTER_API_KEY".to_string()
+            } else {
+                "API_KEY".to_string()
+            }
+        }))
+    };
+    let mut teacher_cfg = openrouter::TeacherConfig::default();
+    teacher_cfg.model = model.clone();
+    teacher_cfg.endpoint = endpoint.clone();
+    teacher_cfg.api_key_env = api_key_env;
+    teacher_cfg.max_requests = limit;
+    teacher_cfg.max_tokens = max_tokens;
+    teacher_cfg.temperature = temperature;
+    teacher_cfg.max_retries = 2;
+    if let Err(error) = teacher_cfg.validate() {
+        eprintln!("distill: {error}");
+        return ExitCode::FAILURE;
+    }
+    let mut teacher = match openrouter::TeacherClient::from_env(teacher_cfg) {
+        Ok(client) => client,
+        Err(error) => {
+            eprintln!("distill: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let append = args.iter().any(|arg| arg == "--append");
+    let output_exists = std::path::Path::new(&out_path).exists();
+    let existing_count = if append && output_exists {
+        match data::load_jsonl(&out_path) {
+            Ok(rows) => rows.len(),
+            Err(error) => {
+                eprintln!("distill: cannot append to invalid dataset: {error}");
+                return ExitCode::FAILURE;
+            }
+        }
+    } else {
+        0
+    };
+    let needs_separator = if append && output_exists {
+        match std::fs::read(&out_path) {
+            Ok(bytes) => !bytes.is_empty() && !bytes.ends_with(b"\n"),
+            Err(error) => {
+                eprintln!("distill: cannot inspect existing output: {error}");
+                return ExitCode::FAILURE;
+            }
+        }
+    } else {
+        false
+    };
+    if !append && output_exists {
+        eprintln!("distill: output already exists; choose another path or pass --append");
+        return ExitCode::FAILURE;
+    }
+    if let Some(parent) = std::path::Path::new(&out_path)
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+    {
+        if let Err(error) = std::fs::create_dir_all(parent) {
+            eprintln!("distill: cannot create output directory: {error}");
+            return ExitCode::FAILURE;
+        }
+    }
+    let output = if append {
+        std::fs::OpenOptions::new().create(true).append(true).open(&out_path)
+    } else {
+        std::fs::OpenOptions::new().write(true).create_new(true).open(&out_path)
+    };
+    let output = match output {
+        Ok(file) => file,
+        Err(error) => {
+            eprintln!("distill: cannot open output: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut writer = std::io::BufWriter::new(output);
+    if needs_separator {
+        if let Err(error) = writer.write_all(b"\n") {
+            eprintln!("distill: failed to separate appended JSONL rows: {error}");
+            return ExitCode::FAILURE;
+        }
+    }
+    let system = arg_opt(args, "--system").unwrap_or_else(|| {
+        "Answer the user's prompt accurately and directly. Return a useful standalone answer.".into()
+    });
+    let category = arg_opt(args, "--category").unwrap_or_else(|| "distillation".into());
+    if category.trim().is_empty() || system.trim().is_empty() {
+        eprintln!("distill: --category and --system must not be empty");
+        return ExitCode::FAILURE;
+    }
+    println!(
+        "teacher: {model} via {endpoint}; processing at most {} of {} prompts",
+        prompts.len().min(limit),
+        prompts.len()
+    );
+
+    for (index, (line_number, prompt)) in prompts.iter().take(limit).enumerate() {
+        let response = match teacher.complete(&system, prompt) {
+            Ok(response) => response,
+            Err(error) => {
+                eprintln!("distill: teacher request failed at prompt line {line_number}: {error}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let example = data::Example {
+            id: format!("teacher-{:08}", existing_count + index + 1),
+            category: category.clone(),
+            prompt: (*prompt).to_string(),
+            response,
+            teacher_model: model.clone(),
+            generation_metadata: format!(
+                "{{\"endpoint\":{},\"temperature\":{},\"max_tokens\":{}}}",
+                jstr(&endpoint),
+                temperature,
+                max_tokens
+            ),
+            provenance: format!("teacher-api:{endpoint}"),
+        };
+        if let Err(error) = example.validate() {
+            eprintln!("distill: invalid teacher answer for prompt line {line_number}: {error}");
+            return ExitCode::FAILURE;
+        }
+        if let Err(error) = writeln!(writer, "{}", example.to_jsonl()).and_then(|()| writer.flush()) {
+            eprintln!("distill: failed to persist prompt line {line_number}: {error}");
+            return ExitCode::FAILURE;
+        }
+        println!("saved prompt {}/{}", index + 1, prompts.len().min(limit));
+    }
+    println!("dataset: {out_path}");
+    ExitCode::SUCCESS
 }
 
 fn train_cmd(args: &[String]) -> ExitCode {
@@ -513,6 +720,7 @@ fn main() -> ExitCode {
     if args.iter().any(|a| a == "--version" || a == "-V") { println!("Don't Care AI {VERSION}"); return ExitCode::SUCCESS; }
     if args.len() > 1 && args[1] == "train" { return train_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "train2" { return train2_cmd(&args[2..]); }
+    if args.len() > 1 && args[1] == "distill" { return distill_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "generate" { return generate_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "eval" { return eval_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "harvest" { return harvest_cmd(&args[2..]); }

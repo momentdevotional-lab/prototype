@@ -1,11 +1,14 @@
 #![allow(dead_code)]
-//! Rust HTTP client for OpenRouter (exclusive external teacher provider).
-//! Never prints, logs or persists the API key. Uses curl as the transport
-//! layer from Rust; no Python, JS or external ML frameworks.
+//! Rust HTTP client for OpenAI-compatible teacher chat-completion APIs.
+//! Credentials are read from the environment and never logged.
 
 use std::env;
+use std::fs::{self, OpenOptions};
 use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 pub const TEACHER_MODEL: &str = "nvidia/nemotron-3-ultra-550b-a55b:free";
@@ -14,6 +17,8 @@ pub const API_URL: &str = "https://openrouter.ai/api/v1/chat/completions";
 #[derive(Clone, Debug)]
 pub struct TeacherConfig {
     pub model: String,
+    pub endpoint: String,
+    pub api_key_env: Option<String>,
     pub max_tokens: u32,
     pub temperature: f32,
     pub max_requests: usize,
@@ -25,6 +30,8 @@ impl Default for TeacherConfig {
     fn default() -> Self {
         TeacherConfig {
             model: TEACHER_MODEL.to_string(),
+            endpoint: API_URL.to_string(),
+            api_key_env: Some("OPENROUTER_API_KEY".to_string()),
             max_tokens: 384,
             temperature: 0.3,
             max_requests: 200,
@@ -34,20 +41,67 @@ impl Default for TeacherConfig {
     }
 }
 
-pub struct OpenRouterClient {
-    key: String,
+impl TeacherConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.model.trim().is_empty() {
+            return Err("teacher model must not be empty".into());
+        }
+        if !(self.endpoint.starts_with("https://") || self.endpoint.starts_with("http://"))
+            || self.endpoint.bytes().any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
+            || self.endpoint.contains(['?', '#'])
+        {
+            return Err("teacher endpoint must be an http(s) URL without whitespace, query, or fragment".into());
+        }
+        let authority = self.endpoint
+            .split_once("://")
+            .map(|(_, rest)| rest.split('/').next().unwrap_or_default())
+            .unwrap_or_default();
+        if authority.is_empty() || authority.contains('@') {
+            return Err("teacher endpoint must have a host and must not embed credentials".into());
+        }
+        if self.endpoint.starts_with("http://")
+            && !["localhost", "127.0.0.1", "[::1]"]
+                .iter()
+                .any(|host| authority == *host || authority.starts_with(&format!("{host}:")))
+        {
+            return Err("plain HTTP teacher endpoints are allowed only on loopback".into());
+        }
+        if self.max_tokens == 0 || self.max_requests == 0 {
+            return Err("teacher max_tokens and max_requests must be positive".into());
+        }
+        if !self.temperature.is_finite() || !(0.0..=2.0).contains(&self.temperature) {
+            return Err("teacher temperature must be between 0 and 2".into());
+        }
+        Ok(())
+    }
+}
+
+pub struct TeacherClient {
+    key: Option<String>,
     cfg: TeacherConfig,
     requests_made: usize,
 }
 
-impl OpenRouterClient {
+pub type OpenRouterClient = TeacherClient;
+
+impl TeacherClient {
     pub fn from_env(cfg: TeacherConfig) -> Result<Self, String> {
-        let key = env::var("OPENROUTER_API_KEY")
-            .map_err(|_| "OPENROUTER_API_KEY is not set".to_string())?;
-        if !key.starts_with("sk-or-") {
+        cfg.validate()?;
+        let key = match cfg.api_key_env.as_deref() {
+            Some(name) => Some(env::var(name).map_err(|_| format!("{name} is not set"))?),
+            None => None,
+        };
+        if cfg.endpoint == API_URL
+            && !key.as_deref().is_some_and(|value| value.starts_with("sk-or-"))
+        {
             return Err("OPENROUTER_API_KEY does not look like an OpenRouter key".to_string());
         }
-        Ok(OpenRouterClient { key, cfg, requests_made: 0 })
+        if key.as_deref().is_some_and(|value| {
+            value.is_empty() || value.bytes().any(|b| b.is_ascii_control())
+        }) {
+            return Err("teacher API key contains invalid characters".into());
+        }
+        Ok(TeacherClient { key, cfg, requests_made: 0 })
     }
 
     pub fn requests_made(&self) -> usize {
@@ -55,7 +109,7 @@ impl OpenRouterClient {
     }
 
     /// One bounded chat completion request. Returns the assistant text only.
-    /// Retries on 429/5xx with backoff; never prints the key or raw headers.
+    /// Retries rate-limited requests with backoff; never prints the key.
     pub fn complete(&mut self, system: &str, user: &str) -> Result<String, String> {
         if self.requests_made >= self.cfg.max_requests {
             return Err("request limit reached".to_string());
@@ -64,29 +118,43 @@ impl OpenRouterClient {
                                             self.cfg.max_tokens, self.cfg.temperature);
         for attempt in 0..=self.cfg.max_retries {
             self.requests_made += 1;
-            let mut child = Command::new("curl")
+            let auth_config = self.key.as_deref().map(write_curl_auth_config).transpose()?;
+            let mut command = Command::new("curl");
+            command
                 .arg("-sS")
                 .arg("--max-time").arg(self.cfg.timeout_secs.to_string())
                 .arg("-X").arg("POST")
-                .arg(API_URL)
+                .arg(&self.cfg.endpoint)
                 .arg("-H").arg("Content-Type: application/json")
-                .arg("-H").arg(format!("Authorization: Bearer {}", self.key))
-                .arg("-H").arg("HTTP-Referer: https://github.com/momentdevotional-lab/proof")
-                .arg("-H").arg("X-Title: dont-care-ai-trigno")
                 .arg("--data-binary").arg("@-")
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .spawn()
-                .map_err(|e| format!("curl spawn failed: {e}"))?;
-            child.stdin.as_mut().unwrap().write_all(body.as_bytes())
-                .map_err(|e| format!("curl stdin failed: {e}"))?;
+                .stderr(Stdio::null());
+            if self.cfg.endpoint == API_URL {
+                command
+                    .arg("-H").arg("HTTP-Referer: https://github.com/momentdevotional-lab/prototype")
+                    .arg("-H").arg("X-Title: dont-care-ai");
+            }
+            if let Some(config) = &auth_config {
+                command.arg("--config").arg(&config.0);
+            }
+            let mut child = command.spawn().map_err(|e| format!("curl spawn failed: {e}"))?;
+            let write_result = child.stdin.as_mut()
+                .ok_or_else(|| std::io::Error::other("curl stdin unavailable"))
+                .and_then(|stdin| stdin.write_all(body.as_bytes()));
+            if let Err(error) = write_result {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("curl stdin failed: {error}"));
+            }
             let out = child.wait_with_output()
                 .map_err(|e| format!("curl wait failed: {e}"))?;
+            drop(auth_config);
             let text = String::from_utf8_lossy(&out.stdout).to_string();
             if let Some(content) = serde_jsonish::extract_choice(&text) {
                 return Ok(content);
             }
+
             if serde_jsonish::is_rate_limit(&text) {
                 std::thread::sleep(Duration::from_secs(2 + 2 * attempt as u64));
                 continue;
@@ -95,6 +163,40 @@ impl OpenRouterClient {
         }
         Err("retries exhausted".to_string())
     }
+}
+
+struct TemporaryCurlConfig(PathBuf);
+
+impl Drop for TemporaryCurlConfig {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+static CURL_CONFIG_ID: AtomicU64 = AtomicU64::new(0);
+
+fn write_curl_auth_config(key: &str) -> Result<TemporaryCurlConfig, String> {
+    let escaped = key.replace('\\', "\\\\").replace('"', "\\\"");
+    let contents = format!("header = \"Authorization: Bearer {escaped}\"\n");
+    for _ in 0..8 {
+        let id = CURL_CONFIG_ID.fetch_add(1, Ordering::Relaxed);
+        let path = env::temp_dir().join(format!(
+            "dont-care-ai-curl-{}-{id}.conf",
+            std::process::id()
+        ));
+        match OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path) {
+            Ok(mut file) => {
+                if let Err(error) = file.write_all(contents.as_bytes()) {
+                    let _ = fs::remove_file(&path);
+                    return Err(format!("write temporary curl config: {error}"));
+                }
+                return Ok(TemporaryCurlConfig(path));
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(format!("create temporary curl config: {error}")),
+        }
+    }
+    Err("could not allocate a unique temporary curl config".into())
 }
 
 /// Minimal JSON construction/parsing for the chat-completions envelope.
@@ -142,7 +244,7 @@ pub mod serde_jsonish {
 
     pub fn chat_body(model: &str, system: &str, user: &str, max_tokens: u32, temp: f32) -> String {
         format!(
-            "{{\"model\":\"{}\",\"messages\":[{{\"role\":\"system\",\"content\":\"{}\"}},{{\"role\":\"user\",\"content\":\"{}\"}}],\"max_tokens\":{},\"temperature\":{},\"reasoning\":{{\"effort\":\"none\"}}}}",
+            "{{\"model\":\"{}\",\"messages\":[{{\"role\":\"system\",\"content\":\"{}\"}},{{\"role\":\"user\",\"content\":\"{}\"}}],\"max_tokens\":{},\"temperature\":{}}}",
             escape(model), escape(system), escape(user), max_tokens, temp
         )
     }
@@ -173,7 +275,7 @@ pub mod serde_jsonish {
     }
 
     pub fn extract_error(body: &str) -> String {
-        let mut msg = "OpenRouter error".to_string();
+        let mut msg = "Teacher API error".to_string();
         if let Some(i) = body.find("\"message\"") {
             let t = &body[i..];
             if let Some(c) = t.find(':') {
@@ -196,6 +298,31 @@ pub mod serde_jsonish {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn teacher_config_accepts_openai_compatible_endpoints() {
+        let mut cfg = TeacherConfig::default();
+        cfg.endpoint = "http://127.0.0.1:8000/v1/chat/completions".into();
+        cfg.api_key_env = None;
+        assert!(cfg.validate().is_ok());
+        cfg.endpoint = "http://teacher.example/v1/chat/completions".into();
+        assert!(cfg.validate().is_err());
+        cfg.endpoint = "file:///tmp/teacher".into();
+        assert!(cfg.validate().is_err());
+    }
+
+    #[test]
+    fn curl_auth_config_is_private_and_removed() {
+        let config = write_curl_auth_config("test-key").unwrap();
+        let metadata = fs::metadata(&config.0).unwrap();
+        assert_eq!(metadata.permissions().mode() & 0o777, 0o600);
+        assert!(fs::read_to_string(&config.0).unwrap().contains("Bearer test-key"));
+        let path = config.0.clone();
+        drop(config);
+        assert!(!path.exists());
+    }
+
     #[test]
     fn json_escape_round_trip() {
         let s = "say \"hi\"\n\\ path\tend";

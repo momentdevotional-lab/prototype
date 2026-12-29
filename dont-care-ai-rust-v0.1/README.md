@@ -26,6 +26,44 @@ cargo test
 
 No third-party crates are required by this initial scaffold.
 
+## Teacher-response distillation
+
+`distill` sends one prompt per nonblank line to an OpenAI-compatible
+`/chat/completions` endpoint and writes validated teacher responses in the
+JSONL format accepted by `train2`. This supports hosted APIs and compatible
+local servers (including a Colab-hosted server reachable from this machine);
+it does not import arbitrary teacher weights or logits.
+
+```sh
+# Prepare a diverse prompt list (at least 4 examples and enough to leave
+# both train and validation rows after the deterministic split).
+# Set OPENROUTER_API_KEY in your shell environment before running.
+cargo run --release -- distill --prompts prompts.txt --out teacher.jsonl \
+  --model nvidia/nemotron-3-ultra-550b-a55b:free
+cargo run --release -- train2 --data teacher.jsonl --config config/default.toml \
+  --out runs/150m-distilled --steps 100
+```
+
+For a local or Colab-hosted OpenAI-compatible server, supply its reachable
+endpoint and model name; use `--api-key-env PROVIDER_API_KEY` for authenticated
+services or `--no-api-key` only when the endpoint needs no authentication.
+Requests are capped at 20 by default (`--limit`, maximum 200), output files
+are not overwritten unless `--append` is supplied, and teacher answers are
+written incrementally so completed examples survive interruptions. Hosted
+providers may charge for requests and receive the prompts you submit; do not
+send private data unless you trust the provider's data handling.
+
+This is response-level supervised distillation, not direct transfer of model
+weights or probability logits. The current student is text-only; image and
+video understanding require a multimodal architecture, compatible training
+data, and separate evaluation. No model can be guaranteed to work perfectly.
+Voice transcription/speech output and broad coding, mathematics, cybersecurity,
+web-building, and automation competence are not provided merely by increasing
+parameter count; these need dedicated data, integrations, and task evaluations.
+The student trainer currently uses CPU kernels; a Colab GPU will not accelerate
+training until GPU support is added. A Colab-hosted teacher can still serve
+responses through a reachable compatible endpoint.
+
 ## Structure
 - `src/core`: request orchestration boundary
 - `src/model`: future compact model configuration/inference
