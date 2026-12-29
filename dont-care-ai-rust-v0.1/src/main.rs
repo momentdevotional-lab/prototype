@@ -15,7 +15,6 @@ pub mod agent;
 pub mod search;
 mod reasoning;
 mod coding;
-mod trigno;
 pub mod data;
 pub mod checkpoint;
 pub mod openrouter;

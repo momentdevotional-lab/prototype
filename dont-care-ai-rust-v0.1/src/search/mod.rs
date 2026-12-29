@@ -1,9 +1,8 @@
 #![allow(dead_code)]
 //! Web search, page retrieval and evidence extraction.
 //!
-//! TRIGNO §8: the model's weights do not provide internet access.  This module
-//! is the separate Rust tool layer that does; the model learns to *select* it
-//! and *use* its output, not to pretend it has one.
+//! Model weights do not provide internet access. This module is the separate
+//! Rust tool layer that does; the model can select it and use its output.
 //!
 //! No API keys are required: search goes through DuckDuckGo's HTML endpoint,
 //! which needs no account and serves public results.  Every request sets a

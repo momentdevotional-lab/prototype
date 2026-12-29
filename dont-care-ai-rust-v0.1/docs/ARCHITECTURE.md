@@ -1,56 +1,33 @@
-# Don't Care AI — architecture target v0.1
+# Don't Care AI — system architecture
 
 ```text
 User
   |
   v
 Rust application / orchestrator
-  |-------------------|-------------------|
-  v                   v                   v
-Compact model       Web tools          Coding tools
-(tokenize, infer,   (search, fetch,    (generate, explain;
- train)              extract, cite)     sandbox later)
-  |                   |                   |
-  +-------------------+-------------------+
+  |-------------------|-------------------|-------------------|
+  v                   v                   v                   v
+Local Transformer   Web tools          Coding tools       Computer / voice tools
+(tokenize, train,   (search, fetch,    (repository and    (bounded OS, audio,
+ infer, checkpoint)  extract, cite)     sandbox boundary)  transcription, speech)
+  |                   |                   |                   |
+  +-------------------+-------------------+-------------------+
                       v
              Evidence / response composer
                       v
                     Answer
-
-Separate teaching agent:
-Trigno -> reviewed JSONL datasets -> Rust validator -> model training
 ```
 
 ## Design principles
-- Rust-only application and model implementation.
-- Tool capabilities are separate from model weights.
+- The neural-network implementation and training pipeline are Rust-based.
+- Tool capabilities are separate from model weights; external tools do not become learned model capabilities merely by being connected.
 - Web results retain source URLs and retrieval metadata.
 - Deep answers distinguish sourced facts from analysis.
 - Generated code must not run without an isolated sandbox.
-- Trigno remains independent and supplies reviewed training data.
+- Dataset provenance, train/validation separation, and checkpoint regression protection are required.
 
-## Quantized weight budget
+## Model configuration
 
-The previous 25 MB target does not cover the upgraded 150M model. The current
-160 MB target leaves room for int8 row scales as well as the quantized weights.
-Serialized sizes should be measured from a written checkpoint; a model this
-small should be specialized and is not equivalent to a large general-purpose
-LLM.
+`config/dcai23m.toml` currently configures a 150,004,736-parameter decoder-only Transformer. The filename is historical and does not describe the actual parameter count. See [`NEURAL_NETWORK_ARCHITECTURE.md`](NEURAL_NETWORK_ARCHITECTURE.md) for the implemented layers, parameter accounting, training path, and limitations.
 
-## 150M decoder configuration
-
-`config/dcai23m.toml` and the Rust model defaults use the existing 8,192-token
-byte-level BPE vocabulary with tied input/output embeddings, 1,024-token RoPE
-context, RMSNorm, SwiGLU, 24 decoder layers, width 512, 8 query heads, and 4 KV
-heads. Each query head shares a KV head with one other query head.
-
-The exact count is 4,194,304 embedding parameters + 24 × 6,075,392 parameters
-per layer + 1,024 final-normalization parameters = **150,004,736**. The layer
-count includes 786,432 attention weights, 5,286,912 SwiGLU weights, and 2,048
-normalization parameters. RoPE adds no learned position table.
-
-At f32, model weights occupy 600,018,944 bytes. Training also needs a gradient
-and two AdamW moment tensors, for a minimum of 2,400,075,776 bytes before
-activations, logits, temporary matrices, or checkpoint buffers. These are
-tensor-size calculations, not a measured peak-memory or throughput claim.
-No pretrained 150M checkpoint is included.
+The 160 MiB quantized-weight budget is a target, not a measured artifact size. Serialized sizes must be measured from a real checkpoint. The repository does not include pretrained 150M weights.

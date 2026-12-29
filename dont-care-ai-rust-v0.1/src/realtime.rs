@@ -1,9 +1,9 @@
 #![allow(dead_code)]
 //! Real-time intelligence: tool routing, retrieval, caching and provenance.
 //!
-//! TRIGNO §8 and the task brief both insist that retrieved knowledge is *not*
-//! model weights.  Everything here stores facts outside the network, injects
-//! them as context, and never touches training data or checkpoints.
+//! Retrieved knowledge is *not* model weights. Everything here stores facts
+//! outside the network, injects them as context, and never touches training
+//! data or checkpoints.
 //!
 //! Design notes:
 //! - No SQLite crate.  The store is a small append-only file with a length
