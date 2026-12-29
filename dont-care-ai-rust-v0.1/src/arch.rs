@@ -1,4 +1,4 @@
-//! Student-shaped model: 50,021,376 parameters, RoPE + RMSNorm + SwiGLU,
+//! Student-shaped model: 150,004,736 parameters, RoPE + RMSNorm + SwiGLU,
 //! 8 query heads and 4 grouped KV heads.
 //!
 //! Built by `TransformerConfig::from_app` from `config/dcai23m.toml`, i.e. the
@@ -8,25 +8,25 @@
 
 use crate::config::ModelConfig;
 
-/// d = 512, L = 8, h = 8 (head_dim 64), kv = 4, ff = 3216, ctx = 1024, vocab = 8192,
+/// d = 512, L = 24, h = 8 (head_dim 64), kv = 4, ff = 3442, ctx = 1024, vocab = 8192,
 /// tied embeddings, RoPE (no position table), SwiGLU (3 · d · ff per layer).
-pub const TARGET_PARAMS: usize = 50_021_376;
+pub const TARGET_PARAMS: usize = 150_004_736;
 
 pub fn model_config() -> ModelConfig {
     ModelConfig {
         vocab_size: 8192,
         context_length: 1_024,
         hidden_size: 512,
-        num_layers: 8,
+        num_layers: 24,
         num_heads: 8,
         num_kv_heads: 4,
-        ffn_hidden_size: 3216,
+        ffn_hidden_size: 3442,
         positional_encoding: "rope".to_string(),
         norm: "rmsnorm".to_string(),
         activation: "swiglu".to_string(),
         tie_embeddings: true,
         quantization: "int8".to_string(),
-        target_weight_size_mb: 64,
+        target_weight_size_mb: 160,
     }
 }
 
@@ -83,7 +83,7 @@ mod tests {
         }
         let elapsed = start.elapsed().as_secs_f64();
         println!(
-            "50M target decode: {count} tokens in {elapsed:.3}s ({:.2} tokens/s)",
+            "150M target decode: {count} tokens in {elapsed:.3}s ({:.2} tokens/s)",
             count as f64 / elapsed
         );
     }

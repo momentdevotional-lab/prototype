@@ -51,16 +51,16 @@ impl ModelConfig {
             vocab_size: 8_192,
             context_length: 1_024,
             hidden_size: 512,
-            num_layers: 8,
+            num_layers: 24,
             num_heads: 8,
             num_kv_heads: 4,
-            ffn_hidden_size: 3_216,
+            ffn_hidden_size: 3_442,
             positional_encoding: "rope".to_string(),
             norm: "rmsnorm".to_string(),
             activation: "swiglu".to_string(),
             tie_embeddings: true,
             quantization: "int8".to_string(),
-            target_weight_size_mb: 64,
+            target_weight_size_mb: 160,
         }
     }
 
@@ -300,7 +300,7 @@ mod tests {
         assert_eq!(c.model.vocab_size, 8_192);
         assert_eq!(c.model.context_length, 1_024);
         assert_eq!(c.model.hidden_size, 512);
-        assert_eq!(c.model.num_layers, 8);
+        assert_eq!(c.model.num_layers, 24);
         assert_eq!(c.model.num_kv_heads, 4);
     }
 
@@ -387,10 +387,10 @@ mod tests {
 
     #[test]
     fn default_architecture_fits_declared_weight_budget() {
-        // Tied embeddings, 8 GQA SwiGLU layers, RoPE and RMSNorm.
+        // Tied embeddings, 24 GQA SwiGLU layers, RoPE and RMSNorm.
         let c = ModelConfig::defaults();
-        assert_eq!(c.param_count(), 50_021_376);
-        assert!(c.serialized_mb() < 64.0, "int8 {}", c.serialized_mb());
+        assert_eq!(c.param_count(), 150_004_736);
+        assert!(c.serialized_mb() < 160.0, "int8 {}", c.serialized_mb());
         assert!(c.fits_target(), "defaults must fit");
         // fp16 does NOT fit: this is the honest caveat worth recording.
         let mut f = ModelConfig::defaults();

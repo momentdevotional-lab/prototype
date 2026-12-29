@@ -31,26 +31,26 @@ Trigno -> reviewed JSONL datasets -> Rust validator -> model training
 
 ## Quantized weight budget
 
-The previous 25 MB target does not cover the upgraded 50M model. The current
-64 MB target leaves room for int8 row scales as well as the quantized weights.
+The previous 25 MB target does not cover the upgraded 150M model. The current
+160 MB target leaves room for int8 row scales as well as the quantized weights.
 Serialized sizes should be measured from a written checkpoint; a model this
 small should be specialized and is not equivalent to a large general-purpose
 LLM.
 
-## 50M decoder configuration
+## 150M decoder configuration
 
 `config/dcai23m.toml` and the Rust model defaults use the existing 8,192-token
 byte-level BPE vocabulary with tied input/output embeddings, 1,024-token RoPE
-context, RMSNorm, SwiGLU, 8 decoder layers, width 512, 8 query heads, and 4 KV
+context, RMSNorm, SwiGLU, 24 decoder layers, width 512, 8 query heads, and 4 KV
 heads. Each query head shares a KV head with one other query head.
 
-The exact count is 4,194,304 embedding parameters + 8 × 5,728,256 parameters
-per layer + 1,024 final-normalization parameters = **50,021,376**. The layer
-count includes 786,432 attention weights, 4,939,776 SwiGLU weights, and 2,048
+The exact count is 4,194,304 embedding parameters + 24 × 6,075,392 parameters
+per layer + 1,024 final-normalization parameters = **150,004,736**. The layer
+count includes 786,432 attention weights, 5,286,912 SwiGLU weights, and 2,048
 normalization parameters. RoPE adds no learned position table.
 
-At f32, model weights occupy 200,085,504 bytes. Training also needs a gradient
-and two AdamW moment tensors, for a minimum of 800,342,016 bytes before
+At f32, model weights occupy 600,018,944 bytes. Training also needs a gradient
+and two AdamW moment tensors, for a minimum of 2,400,075,776 bytes before
 activations, logits, temporary matrices, or checkpoint buffers. These are
 tensor-size calculations, not a measured peak-memory or throughput claim.
-No pretrained 50M checkpoint is included.
+No pretrained 150M checkpoint is included.

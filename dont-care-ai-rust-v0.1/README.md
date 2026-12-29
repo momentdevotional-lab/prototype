@@ -9,7 +9,7 @@
 - Project/module boundaries for search, coding, and Trigno dataset import
 - Default configuration and architecture documentation
 
-The default decoder configuration has 50,021,376 trainable parameters. The
+The default decoder configuration has 150,004,736 trainable parameters. The
 repository does not include pretrained model weights; the configured model
 must be trained on a local corpus. Quantized weight-size targets are estimates
 until an actual checkpoint is written and measured.
