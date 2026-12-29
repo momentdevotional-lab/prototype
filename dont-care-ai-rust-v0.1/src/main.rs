@@ -23,6 +23,7 @@ pub mod train;
 pub mod generate;
 pub mod eval;
 pub mod harvest_docs;
+pub mod voice;
 
 use std::{env, process::ExitCode};
 use std::io::Write;
@@ -30,12 +31,36 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn help() {
     println!(
-        "Don't Care AI {VERSION}\n\nUSAGE:\n  dont-care-ai [--help] [--version] [--config PATH]\n  dont-care-ai train2 --data FILE.jsonl [--config P] [--out DIR] [--steps N] [--lr F]\n                     [--seed N] [--clip F] [--eval-every N] [--resume FILE]\n  dont-care-ai distill --prompts FILE.txt --out FILE.jsonl [--model ID]\n                       [--endpoint URL] [--api-key-env NAME | --no-api-key]\n                       [--limit N] [--max-tokens N] [--temperature F] [--category NAME]\n                       [--system TEXT] [--append]\n  dont-care-ai computer [check|exec|write|read|ls|launch|screenshot|vnc]\n  dont-care-ai tool --request JSON [--store FILE]\n  dont-care-ai web --query TEXT [--limit N] [--read IDX]\n  dont-care-ai harvest [--out FILE.jsonl] [--std-version V]\n  dont-care-ai generate --ckpt FILE --tokenizer FILE --prompt TEXT [--max-new N]\n                      [--greedy | --temp F --top-k N] [--tool-with JSON]\n  dont-care-ai train [--out DIR] [--steps N] [--lr F] [--seed N] [--clip F]\n                      [--data FILE.jsonl] [--resume FILE]\n\n`distill` sends one prompt per nonblank input line to an OpenAI-compatible teacher\nand writes student-trainer JSONL. `train2` trains from that dataset."
+        "Don't Care AI {VERSION}\n\nUSAGE:\n  dont-care-ai [--help] [--version] [--config PATH]\n  dont-care-ai train2 --data FILE.jsonl [--config P] [--out DIR] [--steps N] [--lr F]\n                     [--seed N] [--clip F] [--eval-every N] [--resume FILE]\n  dont-care-ai distill --prompts FILE.txt --out FILE.jsonl [--model ID]\n                       [--endpoint URL] [--api-key-env NAME | --no-api-key]\n                       [--domain general|coding|math|cybersecurity|web|automation]\n                       [--limit N] [--max-tokens N] [--temperature F] [--category NAME]\n                       [--system TEXT] [--append]\n  dont-care-ai voice transcribe --input AUDIO [--out TRANSCRIPT.txt]\n  dont-care-ai voice speak --text TEXT --out REPLY.wav [--voice NAME]\n  dont-care-ai voice reply --ckpt FILE --tokenizer FILE --out REPLY.wav\n                           [--input AUDIO | --seconds N] [--voice NAME] [--max-new N]\n  dont-care-ai computer [check|exec|write|read|ls|launch|screenshot|vnc]\n  dont-care-ai tool --request JSON [--store FILE]\n  dont-care-ai web --query TEXT [--limit N] [--read IDX]\n  dont-care-ai harvest [--out FILE.jsonl] [--std-version V]\n  dont-care-ai generate --ckpt FILE --tokenizer FILE --prompt TEXT [--max-new N]\n                      [--greedy | --temp F --top-k N] [--tool-with JSON]\n  dont-care-ai train [--out DIR] [--steps N] [--lr F] [--seed N] [--clip F]\n                      [--data FILE.jsonl] [--resume FILE]\n\n`distill` sends prompts to an OpenAI-compatible teacher and writes student-trainer JSONL.\n`voice reply` records or transcribes speech, runs the local checkpoint, and synthesizes a spoken answer."
     );
 }
 
 fn arg_opt(args: &[String], key: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == key).map(|w| w[1].clone())
+}
+
+fn domain_prompt(domain: &str) -> Option<&'static str> {
+    match domain {
+        "general" => Some(
+            "Answer accurately and clearly. State uncertainty rather than inventing facts.",
+        ),
+        "coding" => Some(
+            "Solve the programming task with correct, secure, idiomatic code. Explain assumptions and include focused tests when useful.",
+        ),
+        "math" => Some(
+            "Solve the mathematics problem step by step, check the result, and clearly state assumptions and the final answer.",
+        ),
+        "cybersecurity" => Some(
+            "Help with defensive cybersecurity, authorized testing, secure configuration, and remediation. Keep guidance within lawful authorized environments; refuse instructions that enable unauthorized access, theft, persistence, or harm.",
+        ),
+        "web" => Some(
+            "Build accessible, responsive, secure websites. Provide complete relevant code, explain file placement, and note how to test the result.",
+        ),
+        "automation" => Some(
+            "Design reliable, least-privilege automations with validation, bounded retries, safe failure behavior, logging, and clear rollback guidance.",
+        ),
+        _ => None,
+    }
 }
 
 fn distill_cmd(args: &[String]) -> ExitCode {
@@ -135,6 +160,17 @@ fn distill_cmd(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let domain = arg_opt(args, "--domain").unwrap_or_else(|| "general".into());
+    let Some(domain_system) = domain_prompt(&domain) else {
+        eprintln!("distill: unsupported --domain; choose general, coding, math, cybersecurity, web, or automation");
+        return ExitCode::FAILURE;
+    };
+    let system = arg_opt(args, "--system").unwrap_or_else(|| domain_system.into());
+    let category = arg_opt(args, "--category").unwrap_or_else(|| domain.clone());
+    if category.trim().is_empty() || system.trim().is_empty() {
+        eprintln!("distill: --category and --system must not be empty");
+        return ExitCode::FAILURE;
+    }
 
     let append = args.iter().any(|arg| arg == "--append");
     let output_exists = std::path::Path::new(&out_path).exists();
@@ -192,14 +228,6 @@ fn distill_cmd(args: &[String]) -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
-    let system = arg_opt(args, "--system").unwrap_or_else(|| {
-        "Answer the user's prompt accurately and directly. Return a useful standalone answer.".into()
-    });
-    let category = arg_opt(args, "--category").unwrap_or_else(|| "distillation".into());
-    if category.trim().is_empty() || system.trim().is_empty() {
-        eprintln!("distill: --category and --system must not be empty");
-        return ExitCode::FAILURE;
-    }
     println!(
         "teacher: {model} via {endpoint}; processing at most {} of {} prompts",
         prompts.len().min(limit),
@@ -240,6 +268,189 @@ fn distill_cmd(args: &[String]) -> ExitCode {
     }
     println!("dataset: {out_path}");
     ExitCode::SUCCESS
+}
+
+fn voice_cmd(args: &[String]) -> ExitCode {
+    let Some(action) = args.first().map(String::as_str) else {
+        eprintln!("voice: choose transcribe, speak, or reply");
+        return ExitCode::FAILURE;
+    };
+    match action {
+        "transcribe" => {
+            let Some(input) = arg_opt(&args[1..], "--input") else {
+                eprintln!("voice transcribe: --input AUDIO is required");
+                return ExitCode::FAILURE;
+            };
+            if let Some(output) = arg_opt(&args[1..], "--out") {
+                if let Err(error) =
+                    voice::validate_transcript_destination(std::path::Path::new(&output))
+                {
+                    eprintln!("voice transcribe: {error}");
+                    return ExitCode::FAILURE;
+                }
+            }
+            println!("Audio is sent to OpenAI for transcription.");
+            let transcript = match voice::transcribe_file(std::path::Path::new(&input)) {
+                Ok(text) => text,
+                Err(error) => {
+                    eprintln!("voice transcribe: {error}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            if let Some(output) = arg_opt(&args[1..], "--out") {
+                if let Err(error) =
+                    voice::save_transcript(std::path::Path::new(&output), &transcript)
+                {
+                    eprintln!("voice transcribe: {error}");
+                    return ExitCode::FAILURE;
+                }
+            }
+            println!("{transcript}");
+            ExitCode::SUCCESS
+        }
+        "speak" => {
+            let (Some(text), Some(output)) =
+                (arg_opt(&args[1..], "--text"), arg_opt(&args[1..], "--out"))
+            else {
+                eprintln!("voice speak: --text TEXT and --out AUDIO.wav are required");
+                return ExitCode::FAILURE;
+            };
+            let voice_name = arg_opt(&args[1..], "--voice").unwrap_or_else(|| "alloy".into());
+            if let Err(error) = voice::validate_voice(&voice_name) {
+                eprintln!("voice speak: {error}");
+                return ExitCode::FAILURE;
+            }
+            println!("Text is sent to OpenAI for speech synthesis.");
+            match voice::speak_to_file(
+                &text,
+                std::path::Path::new(&output),
+                &voice_name,
+            ) {
+                Ok(()) => {
+                    println!("speech audio saved to {output}");
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("voice speak: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        "reply" => {
+            let (Some(checkpoint), Some(tokenizer), Some(output)) = (
+                arg_opt(&args[1..], "--ckpt"),
+                arg_opt(&args[1..], "--tokenizer"),
+                arg_opt(&args[1..], "--out"),
+            ) else {
+                eprintln!("voice reply: --ckpt, --tokenizer, and --out are required");
+                return ExitCode::FAILURE;
+            };
+            let input = arg_opt(&args[1..], "--input");
+            let seconds = match arg_opt(&args[1..], "--seconds") {
+                Some(value) => match value.parse::<u64>() {
+                    Ok(seconds) if (1..=30).contains(&seconds) => Some(seconds),
+                    _ => {
+                        eprintln!("voice reply: --seconds must be between 1 and 30");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => None,
+            };
+            if input.is_some() && seconds.is_some() {
+                eprintln!("voice reply: use either --input AUDIO or --seconds, not both");
+                return ExitCode::FAILURE;
+            }
+            let voice_name = arg_opt(&args[1..], "--voice").unwrap_or_else(|| "alloy".into());
+            if let Err(error) = voice::validate_voice(&voice_name) {
+                eprintln!("voice reply: {error}");
+                return ExitCode::FAILURE;
+            }
+            let max_new = match arg_opt(&args[1..], "--max-new") {
+                Some(value) => match value.parse::<usize>() {
+                    Ok(tokens) if (1..=generate::MAX_NEW_TOKENS).contains(&tokens) => tokens,
+                    _ => {
+                        eprintln!("voice reply: --max-new must be between 1 and 200");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => 80,
+            };
+            if let Err(error) = voice::validate_credentials() {
+                eprintln!("voice reply: {error}");
+                return ExitCode::FAILURE;
+            }
+            let output_path = std::path::Path::new(&output);
+            if let Err(error) = voice::validate_speech_destination(output_path) {
+                eprintln!("voice reply: {error}");
+                return ExitCode::FAILURE;
+            }
+            let _checkpoint_summary = match generate::describe_checkpoint(&checkpoint) {
+                Ok(description) => description,
+                Err(error) => {
+                    eprintln!("voice reply: cannot load checkpoint: {error}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            println!("Voice audio is sent to OpenAI for transcription and speech synthesis.");
+            let transcript = if let Some(input) = input {
+                match voice::transcribe_file(std::path::Path::new(&input)) {
+                    Ok(text) => text,
+                    Err(error) => {
+                        eprintln!("voice reply: transcription failed: {error}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            } else {
+                let seconds = seconds.unwrap_or(5);
+                println!("Listening for {seconds} seconds...");
+                match voice::capture_transcribe(seconds) {
+                    Ok(text) => text,
+                    Err(error) => {
+                        eprintln!("voice reply: {error}");
+                        return ExitCode::FAILURE;
+                    }
+                }
+            };
+            println!("You: {transcript}");
+            let prompt = format!(
+                "You are Don't Care AI. Respond helpfully and conversationally in concise spoken language.\n\nUser: {transcript}\nAssistant:"
+            );
+            let generated = match generate::generate(&checkpoint, &tokenizer, &prompt, max_new) {
+                Ok(report) if !report.text.trim().is_empty() => report.text,
+                Ok(_) => {
+                    eprintln!("voice reply: the model generated an empty response");
+                    return ExitCode::FAILURE;
+                }
+                Err(error) => {
+                    eprintln!("voice reply: local generation failed: {error}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            println!("Assistant: {}", generated.trim());
+            if let Err(error) = voice::speak_to_file(
+                generated.trim(),
+                output_path,
+                &voice_name,
+            ) {
+                eprintln!("voice reply: speech synthesis failed: {error}");
+                return ExitCode::FAILURE;
+            }
+            match voice::play_file(output_path) {
+                Ok(()) => {
+                    println!("Spoken reply played (saved to {output}).");
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("voice reply: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        _ => {
+            eprintln!("voice: choose transcribe, speak, or reply");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 fn train_cmd(args: &[String]) -> ExitCode {
@@ -721,6 +932,7 @@ fn main() -> ExitCode {
     if args.len() > 1 && args[1] == "train" { return train_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "train2" { return train2_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "distill" { return distill_cmd(&args[2..]); }
+    if args.len() > 1 && args[1] == "voice" { return voice_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "generate" { return generate_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "eval" { return eval_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "harvest" { return harvest_cmd(&args[2..]); }

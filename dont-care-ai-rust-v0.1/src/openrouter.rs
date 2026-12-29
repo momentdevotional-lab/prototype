@@ -165,7 +165,7 @@ impl TeacherClient {
     }
 }
 
-struct TemporaryCurlConfig(PathBuf);
+pub(crate) struct TemporaryCurlConfig(PathBuf);
 
 impl Drop for TemporaryCurlConfig {
     fn drop(&mut self) {
@@ -173,9 +173,15 @@ impl Drop for TemporaryCurlConfig {
     }
 }
 
+impl TemporaryCurlConfig {
+    pub(crate) fn path(&self) -> &std::path::Path {
+        &self.0
+    }
+}
+
 static CURL_CONFIG_ID: AtomicU64 = AtomicU64::new(0);
 
-fn write_curl_auth_config(key: &str) -> Result<TemporaryCurlConfig, String> {
+pub(crate) fn write_curl_auth_config(key: &str) -> Result<TemporaryCurlConfig, String> {
     let escaped = key.replace('\\', "\\\\").replace('"', "\\\"");
     let contents = format!("header = \"Authorization: Bearer {escaped}\"\n");
     for _ in 0..8 {

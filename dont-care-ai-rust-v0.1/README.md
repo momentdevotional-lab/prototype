@@ -39,7 +39,7 @@ it does not import arbitrary teacher weights or logits.
 # both train and validation rows after the deterministic split).
 # Set OPENROUTER_API_KEY in your shell environment before running.
 cargo run --release -- distill --prompts prompts.txt --out teacher.jsonl \
-  --model nvidia/nemotron-3-ultra-550b-a55b:free
+  --model nvidia/nemotron-3-ultra-550b-a55b:free --domain coding
 cargo run --release -- train2 --data teacher.jsonl --config config/default.toml \
   --out runs/150m-distilled --steps 100
 ```
@@ -54,15 +54,38 @@ providers may charge for requests and receive the prompts you submit; do not
 send private data unless you trust the provider's data handling.
 
 This is response-level supervised distillation, not direct transfer of model
-weights or probability logits. The current student is text-only; image and
-video understanding require a multimodal architecture, compatible training
-data, and separate evaluation. No model can be guaranteed to work perfectly.
-Voice transcription/speech output and broad coding, mathematics, cybersecurity,
-web-building, and automation competence are not provided merely by increasing
-parameter count; these need dedicated data, integrations, and task evaluations.
-The student trainer currently uses CPU kernels; a Colab GPU will not accelerate
-training until GPU support is added. A Colab-hosted teacher can still serve
-responses through a reachable compatible endpoint.
+weights or probability logits. Distill focused datasets with `--domain coding`,
+`math`, `cybersecurity`, `web`, or `automation`; cybersecurity teaching is
+scoped to defensive, authorized work. These prompts guide teacher responses but
+do not guarantee that the student becomes capable—evaluate trained checkpoints
+on separate, held-out tasks.
+
+## Spoken voice conversations
+
+On Linux, `voice reply` records from the microphone with ALSA `arecord`,
+transcribes through OpenAI, generates a response using the local student
+checkpoint, synthesizes speech through OpenAI, and plays the output with
+`aplay` for WAV or `ffplay`/`mpg123` for MP3. Install the recorder and player
+utilities and set `OPENAI_API_KEY` in the environment. Existing WAV, MP3, M4A,
+WebM, OGG, and FLAC recordings can also be transcribed.
+
+```sh
+cargo run --release -- voice reply --ckpt runs/my-model/best.bin \
+  --tokenizer runs/my-model/tokenizer.bpe --out reply.wav --seconds 5
+cargo run --release -- voice transcribe --input question.wav --out transcript.txt
+cargo run --release -- voice speak --text "Hello there." --out greeting.mp3
+```
+
+Voice recordings are sent to OpenAI for transcription and generated response
+audio is retrieved from OpenAI; review its current data handling, pricing, and
+availability before sending sensitive audio. The CLI announces when it sends
+audio/text, saves the speech file before playback, refuses to overwrite
+existing output, and caps microphone recording at 30 seconds.
+
+The student still has no image/video encoder or document-understanding
+pipeline. Those modalities need architecture changes and their own training
+and evaluation. The student trainer uses CPU kernels today, so a Colab GPU
+does not accelerate local training until GPU support is implemented.
 
 ## Structure
 - `src/core`: request orchestration boundary
