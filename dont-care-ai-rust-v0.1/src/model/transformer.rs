@@ -534,15 +534,69 @@ pub struct ForwardCache {
     pub logits: Mat,
 }
 
+/// Rotary tables: `cos[p][e]` / `sin[p][e]` for pair index e = 0..head_dim/2,
+/// with the standard base-10000 inverse frequencies.  Applied only to Q and K,
+/// so it changes no parameter count and needs no position table.
+pub fn rope_table(n: usize, head_dim: usize, offset: usize) -> (Vec<Vec<f32>>, Vec<Vec<f32>>) {
+    let half = head_dim / 2;
+    let mut c = vec![vec![0.0f32; half]; n];
+    let mut s = vec![vec![0.0f32; half]; n];
+    for p in 0..n {
+        let posf = (p + offset) as f32;
+        for e in 0..half {
+            let inv = 10000f32.powf(-(2.0 * e as f32) / head_dim as f32);
+            let ang = posf * inv;
+            c[p][e] = ang.cos();
+            s[p][e] = ang.sin();
+        }
+    }
+    (c, s)
+}
+
+/// Rotate a (t x d) q/k matrix in place, per head, in adjacent pairs
+/// (x[2e], x[2e+1]) using the supplied tables starting at row `off` (the
+/// KV-cache position of row 0).  The rotation is orthogonal, so the backward
+/// pass is the inverse rotation (`sign = -1`).
+pub fn rope_apply(m: &mut Mat, n_heads: usize, cos: &[Vec<f32>], sin: &[Vec<f32>],
+                  offset: usize, sign: f32) {
+    let hd = m.c / n_heads;
+    for i in 0..m.r {
+        let row = m.row_mut(i);
+        let p = offset + i;
+        for h in 0..n_heads {
+            let base = h * hd;
+            for e in 0..hd / 2 {
+                let a = row[base + 2 * e];
+                let b = row[base + 2 * e + 1];
+                let (c, s) = (cos[p][e], sin[p][e] * sign);
+                row[base + 2 * e] = a * c - b * s;
+                row[base + 2 * e + 1] = a * s + b * c;
+            }
+        }
+    }
+}
+
 /// Causal multi-head self-attention over the whole window.
-fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer) -> (Mat, Mat, Mat, Mat, Mat) {
+///
+/// Returns (q, k, v, probs_of_head_0, output, concatenated pre-wo attention).
+/// `probs` keeps the original single-head/cache-facing meaning (head 0's
+/// posterior); the concatenated pre-projection output is returned explicitly
+/// so the backward pass never recomputes attention a second time.
+fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer, offset: usize)
+    -> (Mat, Mat, Mat, Mat, Mat, Mat)
+{
     let t = xn.r;
     let d = cfg.d;
     let h = cfg.n_heads;
     let hd = cfg.head_dim();
-    let q = mm(xn, &l.wq);
-    let k = mm(xn, &l.wk);
+    let mut q = mm(xn, &l.wq);
+    let mut k = mm(xn, &l.wk);
     let v = mm(xn, &l.wv);
+    if cfg.position == PosKind::Rope {
+        let (cos, sin) = rope_table(t, hd, offset);
+        rope_apply(&mut q, h, &cos, &sin, 0, 1.0);
+        rope_apply(&mut k, h, &cos, &sin, 0, 1.0);
+    }
 
     let mut probs = Mat::zeros(t, t);
     let mut attn = Mat::zeros(t, d);
@@ -590,50 +644,12 @@ fn attention_fwd(cfg: &TransformerConfig, xn: &Mat, l: &Layer) -> (Mat, Mat, Mat
                 attn.set(i, off + e, acc);
             }
         }
-        if h == 1 {
+        if head == 0 {
             probs = s;
         }
     }
     let o = mm(&attn, &l.wo);
-    (q, k, v, probs, o)
-}
-
-/// Concatenated multi-head attention output *before* the output projection.
-fn attention_out(cfg: &TransformerConfig, xn: &Mat, l: &Layer) -> Mat {
-    let t = xn.r;
-    let d = cfg.d;
-    let h = cfg.n_heads;
-    let hd = cfg.head_dim();
-    let scale = 1.0 / (hd as f32).sqrt();
-    let q = mm(xn, &l.wq);
-    let k = mm(xn, &l.wk);
-    let v = mm(xn, &l.wv);
-    let mut attn = Mat::zeros(t, d);
-    for head in 0..h {
-        let off = head * hd;
-        let mut s = vec![0.0f32; t];
-        for i in 0..t {
-            let mut mx = f32::NEG_INFINITY;
-            for j in 0..=i {
-                let mut acc = 0.0f32;
-                for e in 0..hd {
-                    acc += q.at(i, off + e) * k.at(j, off + e);
-                }
-                let sc = acc * scale;
-                s[j] = sc;
-                if sc > mx { mx = sc; }
-            }
-            let mut sum = 0.0f32;
-            for j in 0..=i { s[j] = (s[j] - mx).exp(); sum += s[j]; }
-            let inv = 1.0 / sum;
-            for e in 0..hd {
-                let mut acc = 0.0f32;
-                for j in 0..=i { acc += s[j] * inv * v.at(j, off + e); }
-                attn.set(i, off + e, acc);
-            }
-        }
-    }
-    attn
+    (q, k, v, probs, o, attn)
 }
 
 pub fn forward(p: &Params, cfg: &TransformerConfig, ids: &[usize]) -> ForwardCache {
@@ -657,13 +673,7 @@ pub fn forward(p: &Params, cfg: &TransformerConfig, ids: &[usize]) -> ForwardCac
 
     for l in &p.layers {
         let (xn1, rr1) = norm_fwd(&x, &l.ln1_g, &l.ln1_b, cfg.norm, cfg.eps);
-        let (q, k, v, probs, o) = attention_fwd(cfg, &xn1, l);
-        // Recover the pre-wo attention output for the backward pass.
-        let attn_out = {
-            // o = attn @ wo  =>  attn is what we need; recompute cheaply by
-            // storing it from the same computation.
-            attention_out(cfg, &xn1, l)
-        };
+        let (q, k, v, probs, o, attn_out) = attention_fwd(cfg, &xn1, l, 0);
         let mut x1 = x.clone();
         add_into(&mut x1, &o, 1.0);
 
@@ -903,6 +913,13 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
             }
         }
 
+        // RoPE is x -> R x; its transpose is R^T = R(-theta).
+        if cfg.position == PosKind::Rope {
+            let (cos, sin) = rope_table(t, hd, 0);
+            rope_apply(&mut dq, h, &cos, &sin, 0, -1.0);
+            rope_apply(&mut dk, h, &cos, &sin, 0, -1.0);
+        }
+
         gl.wq = mm_atb(&lc.xn1, &dq);
         gl.wk = mm_atb(&lc.xn1, &dk);
         gl.wv = mm_atb(&lc.xn1, &dv);
@@ -1064,8 +1081,9 @@ mod consistency_tests {
     use super::*;
     use crate::tensor::Rng;
 
-    /// `forward`'s attention must equal `attention_out` fed through `wo`.
-    /// If these disagree, backward is differentiating a different function.
+    /// `forward`'s stored pre-projection attention must equal a fresh
+    /// attention recomputation, for every position encoding.  If these
+    /// disagree, backward is differentiating a different function.
     #[test]
     fn attention_paths_agree() {
         let cfg = TransformerConfig {
@@ -1078,7 +1096,19 @@ mod consistency_tests {
         let ids = [3usize, 9, 17, 5];
         let c = forward(&p, &cfg, &ids);
         let stored = &c.layers[0].attn;
-        let recomputed = attention_out(&cfg, &c.layers[0].xn1, &p.layers[0]);
+        let recomputed = attention_fwd(&cfg, &c.layers[0].xn1, &p.layers[0], 0).5;
+        for pos in [PosKind::Rope, PosKind::LearnedAbsolute] {
+            let mut c2 = cfg.clone();
+            c2.position = pos;
+            let p2 = Params::init(&c2, &mut Rng::new(5));
+            let f2 = forward(&p2, &c2, &ids);
+            let re2 = attention_fwd(&c2, &f2.layers[0].xn1, &p2.layers[0], 0).5;
+            for i in 0..4 { for j in 0..c2.d {
+                let (a, b) = (f2.layers[0].attn.at(i, j), re2.at(i, j));
+                assert!((a - b).abs() < 1e-4, "{pos:?} mismatch at ({i},{j}): {a} vs {b}");
+            } }
+        }
+        let recomputed = recomputed;
         for i in 0..stored.r {
             for j in 0..stored.c {
                 assert!((stored.at(i, j) - recomputed.at(i, j)).abs() < 1e-5,
@@ -1428,9 +1458,14 @@ pub fn step_logits(p: &Params, cfg: &TransformerConfig, token: usize, cache: &mu
 
     for (li, l) in p.layers.iter().enumerate() {
         let (xn1, _) = norm_fwd(&x, &l.ln1_g, &l.ln1_b, cfg.norm, cfg.eps);
-        let q = mm(&xn1, &l.wq);
-        let k_new = mm(&xn1, &l.wk);
+        let mut q = mm(&xn1, &l.wq);
+        let mut k_new = mm(&xn1, &l.wk);
         let v_new = mm(&xn1, &l.wv);
+        if cfg.position == PosKind::Rope {
+            let (cos, sin) = rope_table(1, hd, pos);
+            rope_apply(&mut q, h, &cos, &sin, 0, 1.0);
+            rope_apply(&mut k_new, h, &cos, &sin, 0, 1.0);
+        }
 
         // Grow the cache by one row.
         let mut k = Mat::zeros(pos + 1, d);
@@ -1559,9 +1594,13 @@ mod kv_decode_tests {
     }
 
     /// The incremental path must agree with a full forward pass on every logit.
+    /// RoPE is position-dependent, so the cache must apply the rotation for the
+    /// absolute position of each new token, not for row 0 of the cache.
     #[test]
     fn kv_matches_full_forward() {
-        let c = cfg();
+        for pos in [PosKind::LearnedAbsolute, PosKind::Rope] {
+            let mut c = cfg();
+            c.position = pos;
         let p = Params::init(&c, &mut Rng::new(31));
         let ids = vec![5usize, 17, 3, 41, 9, 63, 22];
         let mut cache = KvCache::new(&c);
@@ -1579,6 +1618,7 @@ mod kv_decode_tests {
             if rel > worst { worst = rel; }
         }
         assert!(worst < 1e-3, "incremental vs full logits diverge: worst rel {worst}");
+        }
     }
 
     #[test]
