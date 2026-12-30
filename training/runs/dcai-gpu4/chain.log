@@ -1,0 +1,17 @@
+[1] download phi4-mini Wed Dec 30 09:37:28 PM UTC 2026
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 11 files:   9%|▉         | 1/11 [00:00<00:02,  3.77it/s]Fetching 11 files:  45%|████▌     | 5/11 [00:00<00:00, 13.81it/s]Fetching 11 files:  64%|██████▎   | 7/11 [00:00<00:00, 13.07it/s]Fetching 11 files:  82%|████████▏ | 9/11 [00:07<00:02,  1.25s/it]Fetching 11 files:  91%|█████████ | 10/11 [01:38<00:19, 19.26s/it]Fetching 11 files: 100%|██████████| 11/11 [03:34<00:00, 40.73s/it]Fetching 11 files: 100%|██████████| 11/11 [03:34<00:00, 19.49s/it]
+[2] regenerate 723 flagged answers Wed Dec 30 09:41:04 PM UTC 2026
+todo 723 already 0
+[transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights:   1%|          | 1/194 [00:09<29:40,  9.23s/it]Loading weights:  37%|███▋      | 72/194 [00:09<00:11, 10.86it/s]Loading weights:  52%|█████▏    | 101/194 [00:13<00:10,  9.07it/s]Loading weights:  60%|██████    | 117/194 [00:15<00:08,  9.12it/s]Loading weights:  65%|██████▌   | 127/194 [00:16<00:07,  8.64it/s]Loading weights:  69%|██████▉   | 134/194 [00:17<00:06,  8.66it/s]Loading weights:  72%|███████▏  | 139/194 [00:18<00:06,  8.26it/s]Loading weights:  74%|███████▎  | 143/194 [00:19<00:06,  7.57it/s]Loading weights:  76%|███████▋  | 148/194 [00:20<00:06,  7.02it/s]Loading weights:  79%|███████▉  | 154/194 [00:20<00:05,  6.83it/s]Loading weights:  82%|████████▏ | 160/194 [00:21<00:04,  6.95it/s]Loading weights:  86%|████████▌ | 166/194 [00:22<00:03,  7.14it/s]Loading weights:  89%|████████▊ | 172/194 [00:23<00:03,  7.18it/s]Loading weights:  92%|█████████▏| 178/194 [00:24<00:02,  7.27it/s]Loading weights:  95%|█████████▍| 184/194 [00:25<00:01,  7.29it/s]Loading weights:  98%|█████████▊| 190/194 [00:25<00:00,  7.86it/s]Loading weights: 100%|██████████| 194/194 [00:25<00:00,  7.57it/s]
+done 8 / 723
+done 16 / 723
+done 24 / 723
+done 32 / 723
+done 40 / 723
+done 48 / 723
+done 56 / 723
+done 64 / 723
+done 72 / 723
