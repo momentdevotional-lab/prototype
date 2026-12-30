@@ -806,8 +806,8 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
 
     // Tied head: logits = xf @ out^T
     let out_mat = p.output_mat_public(cfg);
-    let mut dxf = mm(dlogits, out_mat);
-    let mut dout = mm_atb(dlogits, &c.xf);
+    let dxf = mm(dlogits, out_mat);
+    let dout = mm_atb(dlogits, &c.xf);
     let untied = !cfg.tie_embeddings;
     if untied {
         g.whead = dout.clone();
@@ -868,7 +868,7 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
         // x1 = x + attn(norm1(x))
         let dattn = dx.clone();
         gl.wo = mm_atb(&lc.attn, &dattn);
-        let mut dattn_out = mm_abt(&dattn, &l.wo);
+        let dattn_out = mm_abt(&dattn, &l.wo);
 
         // multi-head attention backward
         let mut dq = Mat::zeros(t, d);
@@ -896,15 +896,15 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
                 let inv = 1.0 / sum;
                 for j in 0..=i { s.set(i, j, s.at(i, j) * inv); }
             }
-            // dP = dAttn_head @ V_head^T ; dV += P^T @ dAttn_head
-            let mut dP = Mat::zeros(t, t);
+            // d_p = dAttn_head @ V_head^T ; dV += P^T @ dAttn_head
+            let mut d_p = Mat::zeros(t, t);
             for i in 0..t {
                 for j in 0..=i {
                     let mut acc = 0.0f32;
                     for e in 0..hd {
                         acc += dattn_out.at(i, off + e) * lc.v.at(j, kv_off + e);
                     }
-                    dP.set(i, j, acc);
+                    d_p.set(i, j, acc);
                 }
             }
             for j in 0..t {
@@ -917,19 +917,19 @@ pub fn backward(p: &Params, cfg: &TransformerConfig, c: &ForwardCache, dlogits: 
                 }
             }
             // softmax backward
-            let mut dS = Mat::zeros(t, t);
+            let mut d_s = Mat::zeros(t, t);
             for i in 0..t {
                 let mut dot = 0.0f32;
-                for j in 0..=i { dot += s.at(i, j) * dP.at(i, j); }
-                for j in 0..=i { dS.set(i, j, s.at(i, j) * (dP.at(i, j) - dot)); }
+                for j in 0..=i { dot += s.at(i, j) * d_p.at(i, j); }
+                for j in 0..=i { d_s.set(i, j, s.at(i, j) * (d_p.at(i, j) - dot)); }
             }
             for i in 0..t {
                 for e in 0..hd {
                     let mut acc_q = 0.0f32;
-                    for j in 0..=i { acc_q += dS.at(i, j) * lc.k.at(j, kv_off + e); }
+                    for j in 0..=i { acc_q += d_s.at(i, j) * lc.k.at(j, kv_off + e); }
                     dq.set(i, off + e, acc_q * scale);
                     let mut acc_k = 0.0f32;
-                    for j2 in i..t { acc_k += dS.at(j2, i) * lc.q.at(j2, off + e); }
+                    for j2 in i..t { acc_k += d_s.at(j2, i) * lc.q.at(j2, off + e); }
                     dk.set(i, kv_off + e, dk.at(i, kv_off + e) + acc_k * scale);
                 }
             }
@@ -991,7 +991,7 @@ pub fn cross_entropy_masked(logits: &Mat, targets: &[usize], mask: &[bool]) -> (
         count += 1;
         let inv_sum = 1.0 / sum;
         for j in 0..v {
-            dlogits.set(i, j, ((row[j] - mx).exp() * inv_sum));
+            dlogits.set(i, j, (row[j] - mx).exp() * inv_sum);
         }
         dlogits.set(i, targets[i], dlogits.at(i, targets[i]) - 1.0);
     }

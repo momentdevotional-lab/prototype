@@ -16,3 +16,12 @@ Not done yet:
 - Model runtime tools (Linux sandbox, Chromium, web search) are not built.
 
 Earlier note: the Rust crate in dont-care-ai-rust-v0.1 is unchanged and still has no trained weights.
+
+## Repo fixes (this pass)
+- Removed committed __pycache__ files; added training/.gitignore.
+- Removed templated data (training/data/distill, make_prompts.py).
+- Model init: normal(0, 0.02), scaled residual projections. Starting loss now ~9.1 (ln 8192 = 9.0).
+- Tokenizer: trained once, reusable via --tokenizer.
+- Removed unused imports. Rust crate: 0 warnings, 160 tests pass.
+- Known limitation, unchanged: learn_from_mistakes.py checks Python syntax only, not behavior.
+- web_reader.py left as-is by request (no private-address blocking yet).

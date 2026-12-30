@@ -4,7 +4,7 @@ Phi-4-mini writes numbered, self-contained questions for each topic. Output rows
 have id, category, prompt. Duplicates and near-duplicates are removed by
 normalized text. Held-out eval prompts are split off by a fixed hash.
 """
-import argparse, hashlib, json, os, re, torch
+import argparse, hashlib, json, re, torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 TOPICS = {

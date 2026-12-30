@@ -133,7 +133,6 @@ pub fn html_to_text(html: &str) -> String {
     while i < bytes.len() {
         let ch = bytes[i] as char;
         if !in_tag && ch == '<' {
-            in_tag = true;
             tag_name.clear();
             i += 1;
             // collect tag name

@@ -15,6 +15,7 @@ ap.add_argument("--lr", type=float, default=3e-4)
 ap.add_argument("--batch", type=int, default=8)
 ap.add_argument("--ctx", type=int, default=512)
 ap.add_argument("--save-every", type=int, default=250)
+ap.add_argument("--tokenizer", default=None, help="existing tokenizer.json to reuse; trained once if missing")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 torch.manual_seed(42); random.seed(42)
@@ -24,13 +25,17 @@ for fn in a.data:
     rows += [json.loads(l) for l in open(fn) if l.strip()]
 texts = [r["prompt"] + "\n" + r["response"] for r in rows]
 
-tok = Tokenizer(models.BPE(unk_token="<unk>"))
-tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
-tok.decoder = decoders.ByteLevel()
-tok.train_from_iterator(texts, trainers.BpeTrainer(vocab_size=CFG["vocab"],
-                        special_tokens=["<unk>", "<eos>", "<pad>"],
-                        initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))
-tok.save(os.path.join(a.out, "tokenizer.json"))
+tok_path = os.path.join(a.out, "tokenizer.json")
+if a.tokenizer and os.path.exists(a.tokenizer):
+    tok = Tokenizer.from_file(a.tokenizer)  # reuse a fixed tokenizer across runs
+else:
+    tok = Tokenizer(models.BPE(unk_token="<unk>"))
+    tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tok.decoder = decoders.ByteLevel()
+    tok.train_from_iterator(texts, trainers.BpeTrainer(vocab_size=CFG["vocab"],
+                            special_tokens=["<unk>", "<eos>", "<pad>"],
+                            initial_alphabet=pre_tokenizers.ByteLevel.alphabet()))
+tok.save(tok_path)
 EOS, PAD = tok.token_to_id("<eos>"), tok.token_to_id("<pad>")
 
 seqs = []

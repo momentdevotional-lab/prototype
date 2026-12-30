@@ -28,7 +28,6 @@
 //! kernel and does not impose cgroup memory or process-count limits. See
 //! `docs/SANDBOX.md`.
 
-use std::collections::BTreeSet;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};

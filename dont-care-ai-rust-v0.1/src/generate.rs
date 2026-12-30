@@ -16,7 +16,6 @@
 
 use crate::bpe::Bpe;
 use crate::checkpoint_v4;
-use crate::config::ModelConfig;
 use crate::model::transformer::{self, KvCache, TransformerConfig};
 use crate::tensor::Rng;
 

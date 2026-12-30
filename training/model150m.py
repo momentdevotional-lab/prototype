@@ -57,6 +57,16 @@ class DCAI150M(nn.Module):
         self.norm = RMSNorm(c["dim"])
         self.head = nn.Linear(c["dim"], c["vocab"], bias=False)
         self.head.weight = self.emb.weight  # tied
+        self.apply(self._init)
+        # GPT-style scaled init for residual output projections
+        for blk in self.blocks:
+            for lin in (blk.o, blk.down):
+                nn.init.normal_(lin.weight, mean=0.0, std=0.02 / math.sqrt(2 * c["layers"]))
+
+    @staticmethod
+    def _init(m):
+        if isinstance(m, (nn.Linear, nn.Embedding)):
+            nn.init.normal_(m.weight, mean=0.0, std=0.02)
     def forward(self, idx, targets=None):
         x = self.emb(idx)
         for blk in self.blocks: x = blk(x)

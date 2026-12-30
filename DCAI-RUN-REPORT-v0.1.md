@@ -5,7 +5,7 @@ Run: `cargo run -- train --out /var/minis/workspace/dcai-runs/pilot01 --steps 30
 
 ## 1. State found
 
-The GitHub repo (`momentdevotional-lab/proof`) contained only the scaffold:
+The GitHub repo (`momentdevotional-lab/prototype` (this report was written when the repo was called `proof`)) contained only the scaffold:
 `main.rs` + 8 module declarations, ~120 lines of executable logic, **no training
 pipeline**. A second local working tree carried unwired training modules that had
 never been compiled: `tensor.rs`, `bpe.rs`, `model/nn.rs`, `data.rs`,
