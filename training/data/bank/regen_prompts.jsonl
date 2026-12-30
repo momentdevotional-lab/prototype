@@ -1,0 +1,723 @@
+{"id": "q-0024b805", "category": "math", "topic": "geometry and trigonometry", "prompt": "Can you explain the law of sines and how it's applied in triangle problems?"}
+{"id": "q-004b4127", "category": "math", "topic": "probability and combinatorics", "prompt": "What is the principle of inclusion-exclusion and how can it be applied to determine the number of combinations of objects with overlapping sets?"}
+{"id": "q-00b66a01", "category": "python", "topic": "regular expressions", "prompt": "How do you escape special characters in a regular expression?"}
+{"id": "q-00ff8fbd", "category": "math", "topic": "algebra word problems", "prompt": "How can I determine the coefficients in a quadratic equation derived from a real-life word problem?"}
+{"id": "q-017dddd7", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "What is a memory leak in JavaScript and how can it affect an application's performance?"}
+{"id": "q-0192fe19", "category": "python", "topic": "file I/O and parsing", "prompt": "What are the potential pitfalls when parsing binary files with different endianness in C++?"}
+{"id": "q-01c4b013", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Can you show me how to set up CORS in a FastAPI application?"}
+{"id": "q-0266ab88", "category": "math", "topic": "linear algebra with matrices", "prompt": "What are row operations, and how are they used in matrix manipulation?"}
+{"id": "q-02f888c5", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are some common ways to handle errors in shell scripting?"}
+{"id": "q-03adf5f3", "category": "reasoning", "topic": "logic puzzles", "prompt": "How can I approach solving a logic puzzle systematically to ensure I don't overlook any potential solutions?"}
+{"id": "q-048c2401", "category": "sql_systems", "topic": "REST API design", "prompt": "How should authentication and authorization be handled in a REST API?"}
+{"id": "q-0536fd7a", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How do I implement rate limiting in a FastAPI application?"}
+{"id": "q-0570d68c", "category": "sql_systems", "topic": "REST API design", "prompt": "What are the fundamental principles of REST API design?"}
+{"id": "q-05937528", "category": "python", "topic": "async programming", "prompt": "Can you explain the concept of promises in async programming?"}
+{"id": "q-05e7d0e6", "category": "math", "topic": "geometry and trigonometry", "prompt": "What is the Law of Sines and how is it useful in solving non-right triangles?"}
+{"id": "q-0640f3c5", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "How can I implement basic authentication middleware in a Node.js server?"}
+{"id": "q-0714cca2", "category": "math", "topic": "probability and combinatorics", "prompt": "What is the basic definition of probability in the context of combinatorics?"}
+{"id": "q-07820a9c", "category": "python", "topic": "file I/O and parsing", "prompt": "What are some common pitfalls when performing file I/O operations in Python, and how can they be avoided?"}
+{"id": "q-08737051", "category": "math", "topic": "algebra word problems", "prompt": "Could you provide an example of how to set up and solve a polynomial equation from a word problem involving a parabolic motion?"}
+{"id": "q-088ec013", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What is the best practice for handling asynchronous errors in middleware functions in Node.js?"}
+{"id": "q-08906847", "category": "sql_systems", "topic": "REST API design", "prompt": "Can you provide an example of a RESTful API that utilizes the concept of resource nesting?"}
+{"id": "q-0975f3ff", "category": "sql_systems", "topic": "database indexing", "prompt": "Could you clarify the concept of a unique index and its significance in database design?"}
+{"id": "q-0dc1ab17", "category": "math", "topic": "probability and combinatorics", "prompt": "How does the probability of rolling a sum of 7 with two six-sided dice change with the number of dice rolled?"}
+{"id": "q-0dccb4d0", "category": "math", "topic": "linear algebra with matrices", "prompt": "How do you solve a system of linear equations using matrices, and can you describe the process?"}
+{"id": "q-0e249b78", "category": "reasoning", "topic": "logic puzzles", "prompt": "What strategies do you use to figure out the solution to a mystery-themed logic puzzle?"}
+{"id": "q-0e6dbc77", "category": "python", "topic": "unit testing with pytest", "prompt": "How can I use fixtures in pytest for test data setup and teardown?"}
+{"id": "q-0f822d5e", "category": "math", "topic": "statistics and averages", "prompt": "Can you help me understand how to compute the variance and standard deviation of a sample?"}
+{"id": "q-1086ee0b", "category": "sql_systems", "topic": "Docker basics", "prompt": "What is Docker and how does it work?"}
+{"id": "q-10d823e5", "category": "debugging", "topic": "race conditions", "prompt": "Could you discuss the importance of atomic operations in preventing race conditions?"}
+{"id": "q-11277562", "category": "python", "topic": "unit testing with pytest", "prompt": "What are some best practices for structuring unit tests in pytest?"}
+{"id": "q-1137ce36", "category": "sql_systems", "topic": "git workflows", "prompt": "How does the git workflow manage hotfixes to ensure they don't disrupt the main development line?"}
+{"id": "q-13126eb5", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Can you explain the significance of `jest.spyOn` and how to use it effectively?"}
+{"id": "q-1339b335", "category": "debugging", "topic": "reading a stack trace", "prompt": "Can you explain how stack traces are generated in Java?"}
+{"id": "q-14021e07", "category": "python", "topic": "unit testing with pytest", "prompt": "How does pytest discover and run tests written in different formats, like .py or .js?"}
+{"id": "q-144642e8", "category": "math", "topic": "statistics and averages", "prompt": "How do averages help in analyzing trends over time in a given dataset?"}
+{"id": "q-147067e5", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "What are the limitations of TypeScript generics when dealing with complex type hierarchies?"}
+{"id": "q-148a6ca5", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How does TypeScript's generics support type safety while still allowing for flexibility in types?"}
+{"id": "q-1510b30b", "category": "math", "topic": "algebra word problems", "prompt": "What algebraic steps should I take to isolate and solve for a variable in a system of equations presented in a word problem?"}
+{"id": "q-15458509", "category": "debugging", "topic": "race conditions", "prompt": "How can I write test cases to specifically test for race conditions in my code?"}
+{"id": "q-15854d1b", "category": "math", "topic": "probability and combinatorics", "prompt": "How does the concept of permutations apply when determining the possible outcomes of a Rubik's Cube?"}
+{"id": "q-15f5886a", "category": "reasoning", "topic": "step-by-step planning", "prompt": "Are there any best practices for documenting and communicating the steps in a plan to team members?"}
+{"id": "q-16198911", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What is a Node.js server and how does it work?"}
+{"id": "q-164638b4", "category": "javascript_react", "topic": "React component design", "prompt": "How can I manage complex state logic in a React class component without making it messy?"}
+{"id": "q-16771cd6", "category": "debugging", "topic": "CORS and network errors", "prompt": "How do CORS policies work with HTTP methods like GET, POST, PUT, and DELETE?"}
+{"id": "q-16cc292d", "category": "python", "topic": "classes and dataclasses", "prompt": "Can you explain the concept of inheritance in Python classes and give an example?"}
+{"id": "q-1716db7e", "category": "sql_systems", "topic": "database indexing", "prompt": "How does the choice of indexing impact the efficiency of write operations such as INSERT, UPDATE, and DELETE?"}
+{"id": "q-171ae2ee", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Is there a way to mock functions with Jest when they have complex return values?"}
+{"id": "q-189e6b2a", "category": "javascript_react", "topic": "React component design", "prompt": "Can you show me an example of how to use the Context API to avoid prop drilling in a React app?"}
+{"id": "q-18dcc989", "category": "debugging", "topic": "race conditions", "prompt": "How do you ensure that critical sections of code are accessed by only one thread at a time?"}
+{"id": "q-19349c17", "category": "python", "topic": "file I/O and parsing", "prompt": "How does the buffering mechanism work in file I/O, and what are its benefits and drawbacks?"}
+{"id": "q-19669c71", "category": "math", "topic": "statistics and averages", "prompt": "How can the concept of averages be applied to predict future trends in data analysis?"}
+{"id": "q-19e0dd0b", "category": "javascript_react", "topic": "React component design", "prompt": "Can you explain the concept of higher-order components and when to use them in React?"}
+{"id": "q-1a202b5b", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What are some best practices for ensuring that the team members are aligned with the step-by-step plan?"}
+{"id": "q-1a40e0b5", "category": "python", "topic": "file I/O and parsing", "prompt": "What are some common issues you might encounter when using file I/O in Ruby, and how can they be resolved?"}
+{"id": "q-1ac7bcfd", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How does garbage collection affect application performance, and what strategies can I use to minimize its impact?"}
+{"id": "q-1addb6db", "category": "sql_systems", "topic": "REST API design", "prompt": "What are HATEOAS principles, and how can they be applied to RESTful APIs?"}
+{"id": "q-1af65422", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I write code to automatically save and send stack traces to a remote debugging service for analysis?"}
+{"id": "q-1b90200d", "category": "python", "topic": "async programming", "prompt": "How does the Event Loop work in the context of asynchronous programming in JavaScript?"}
+{"id": "q-1bcfba0d", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What's the difference between `describe.each` and `test.each` in Jest?"}
+{"id": "q-1bf9dff9", "category": "debugging", "topic": "performance bottlenecks", "prompt": "Can you explain the concept of contention in database access and how it might cause a performance bottleneck?"}
+{"id": "q-1c076248", "category": "reasoning", "topic": "logic puzzles", "prompt": "What are some effective techniques for solving a Knight's Tour puzzle on a chessboard?"}
+{"id": "q-1cb3b3e9", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Can you explain how to use Jest to test asynchronous code with promises?"}
+{"id": "q-1d1a2ee4", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "What are the primary differences between static and dynamic typing in TypeScript?"}
+{"id": "q-1e1d93ad", "category": "javascript_react", "topic": "React component design", "prompt": "What is the React Suspense component, and how does it help with data fetching?"}
+{"id": "q-1e457360", "category": "python", "topic": "pandas data cleaning", "prompt": "In pandas, what are the differences between `isna()` and `notnull()` methods?"}
+{"id": "q-1e7a66bf", "category": "math", "topic": "geometry and trigonometry", "prompt": "How can trigonometry be used to solve real-world problems, such as determining the height of a building?"}
+{"id": "q-1efb07ca", "category": "javascript_react", "topic": "testing with Jest", "prompt": "How can I write a snapshot test in Jest to validate the visual appearance of a component?"}
+{"id": "q-1f2c6df0", "category": "python", "topic": "unit testing with pytest", "prompt": "Can you demonstrate how to mock external resources in pytest?"}
+{"id": "q-1f944b28", "category": "math", "topic": "algebra word problems", "prompt": "How can I use algebra to calculate the break-even point in a business-related word problem?"}
+{"id": "q-2047270e", "category": "debugging", "topic": "CORS and network errors", "prompt": "How can I debug CORS-related issues using Chrome's Developer Tools?"}
+{"id": "q-204febd9", "category": "debugging", "topic": "performance bottlenecks", "prompt": "In what ways can caching improve performance, and how do I identify when caching won't be effective?"}
+{"id": "q-20f7001c", "category": "sql_systems", "topic": "shell scripting", "prompt": "Could you explain how to implement error logging and debugging in a shell script to troubleshoot issues?"}
+{"id": "q-210b76f0", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "Could you provide a code example for a collapsible mobile navigation menu?"}
+{"id": "q-21661f80", "category": "javascript_react", "topic": "React component design", "prompt": "How do I lift state up when dealing with sibling components in React?"}
+{"id": "q-21734eab", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "How can I verify that my webpage's structured data is correctly implemented and recognized by search engines?"}
+{"id": "q-21ce5061", "category": "python", "topic": "classes and dataclasses", "prompt": "What are data classes in Python, and how do they simplify class definitions?"}
+{"id": "q-21e3a94b", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What are the best practices for ensuring that navigation menus are touch-friendly on mobile devices?"}
+{"id": "q-22365faa", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How can I ensure a smooth transition between a full-screen menu and a sidebar menu in mobile web design?"}
+{"id": "q-228d1991", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "In a single-page application, how should focus management be handled when navigating between different views using modal dialogs?"}
+{"id": "q-22c7036c", "category": "python", "topic": "data structures and algorithms", "prompt": "What are the benefits of using a balanced binary search tree over an unsorted data structure?"}
+{"id": "q-22d6f1c0", "category": "debugging", "topic": "build and dependency errors", "prompt": "In what scenarios would it be appropriate to use a build tool like Maven or Gradle to manage dependencies, and how do these tools differ?"}
+{"id": "q-23235fb3", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "Can you show an example of using CSS keyframes to create a complex animation?"}
+{"id": "q-239940fb", "category": "sql_systems", "topic": "Docker basics", "prompt": "What are some strategies for optimizing Docker images to reduce their size and improve efficiency?"}
+{"id": "q-240758c5", "category": "reasoning", "topic": "logic puzzles", "prompt": "How can I measure my progress or improvement in solving logic puzzles over time?"}
+{"id": "q-240f10cf", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "What tools or preprocessors can I use to help manage and apply CSS variables for dark mode theming?"}
+{"id": "q-243b9192", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "What strategies should developers use to prevent memory leaks when using closures in JavaScript?"}
+{"id": "q-249ad125", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What are SEO meta tags and why are they important for website optimization?"}
+{"id": "q-250c988d", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Why is it important to manage focus when dynamically adding elements to the DOM in a modal dialog?"}
+{"id": "q-254199b7", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "What strategies can I use to increase the specificity of a CSS selector without resorting to `!important`?"}
+{"id": "q-25685b33", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "Is there a way to extend Tailwind CSS with custom plugins or functions for more complex utility patterns?"}
+{"id": "q-2577cba0", "category": "reasoning", "topic": "logic puzzles", "prompt": "In what ways can I apply the skills I learn from solving logic puzzles to real-world problem-solving scenarios?"}
+{"id": "q-261d48bd", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are some advanced techniques for enhancing the visual appeal of a landing page's sections through design and layout?"}
+{"id": "q-26d23c65", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "How can structured data markup enhance the appearance and performance of content in search engine results?"}
+{"id": "q-284c6ac7", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "Are there any performance considerations when using generics in TypeScript, and if so, what are they?"}
+{"id": "q-2871152f", "category": "reasoning", "topic": "step-by-step planning", "prompt": "Could you explain the difference between a step-by-step plan and a high-level plan?"}
+{"id": "q-29389bb8", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "What is the difference between Flask and FastAPI when creating RESTful APIs?"}
+{"id": "q-294243a6", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "Can CSS variables be used to dynamically change the color scheme of a website without reloading?"}
+{"id": "q-2984f7ec", "category": "python", "topic": "data structures and algorithms", "prompt": "What is the sliding window technique and in which type of problems is it particularly useful?"}
+{"id": "q-29fb169a", "category": "debugging", "topic": "off-by-one errors", "prompt": "How do you fix an off-by-one error that causes an infinite loop?"}
+{"id": "q-2a8cee38", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "Can you explain the Fundamental Theorem of Calculus and how it relates to derivatives and integrals?"}
+{"id": "q-2c39c4b8", "category": "math", "topic": "number theory", "prompt": "What role does the Goldbach conjecture play in number theory?"}
+{"id": "q-2c9a34d2", "category": "javascript_react", "topic": "React component design", "prompt": "Can you explain the difference between state and props in React components?"}
+{"id": "q-2ca19b78", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What are the potential drawbacks of using fonts from external sources, and how can they impact my site's performance?"}
+{"id": "q-2cfaeb44", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How do TypeScript's mapped and conditional types relate to generics?"}
+{"id": "q-2d45e62e", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are some testing tools and techniques to evaluate the accessibility of an HTML form?"}
+{"id": "q-2d6233df", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "Can you discuss the advantages and disadvantages of using Tailwind CSS over traditional CSS methodologies like BEM or OOCSS?"}
+{"id": "q-2d652c45", "category": "debugging", "topic": "off-by-one errors", "prompt": "What's the difference between an off-by-one error and a logical error in programming?"}
+{"id": "q-2d830f18", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "In cases where specificity is correctly understood, but the styling still doesn't apply, what are some potential troubleshooting steps?"}
+{"id": "q-2db92ecf", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Is it possible to use FastAPI with traditional Flask applications for certain parts of the project?"}
+{"id": "q-2de3ab2e", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How can I incorporate risk management into my planning steps?"}
+{"id": "q-2e2cc5b9", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "How do you find the second derivative of the function \\( g(x) = e^x \\sin(x) \\)?"}
+{"id": "q-3024615c", "category": "sql_systems", "topic": "Docker basics", "prompt": "What are some common Docker commands that beginners should learn?"}
+{"id": "q-302b992a", "category": "math", "topic": "number theory", "prompt": "Can you explain the concept of modular arithmetic and its importance in computer science?"}
+{"id": "q-3050ebc3", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What is the impact of deep linking on navigation menus in a mobile context, and how can it be handled?"}
+{"id": "q-30b563ff", "category": "python", "topic": "pandas data cleaning", "prompt": "What's the best way to deal with time zone discrepancies in a pandas DataFrame?"}
+{"id": "q-30d69569", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How often should a step-by-step plan be reviewed and updated in a project?"}
+{"id": "q-30ffaa3a", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What are some best practices for structuring Jest test files and test suites for maintainability?"}
+{"id": "q-312de71f", "category": "sql_systems", "topic": "Docker basics", "prompt": "Can you describe how Docker networking works and the different network drivers available?"}
+{"id": "q-314f38af", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "How can event listeners contribute to memory leaks in JavaScript?"}
+{"id": "q-320afd8b", "category": "python", "topic": "pandas data cleaning", "prompt": "What are the differences between `fillna()` and `dropna()` functions in pandas?"}
+{"id": "q-32124cf0", "category": "javascript_react", "topic": "React hooks and state", "prompt": "What is a React hook and how does it differ from a class component's lifecycle methods?"}
+{"id": "q-3278a24c", "category": "math", "topic": "number theory", "prompt": "What is modular arithmetic, and how does it relate to congruences in number theory?"}
+{"id": "q-3291331f", "category": "debugging", "topic": "build and dependency errors", "prompt": "I got a \"Failed to Resolve\" error during npm install; what are the troubleshooting steps I should follow?"}
+{"id": "q-3295d569", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "Are there any tools or libraries specifically designed for diagnosing memory leaks in JavaScript?"}
+{"id": "q-32d7fcae", "category": "reasoning", "topic": "step-by-step planning", "prompt": "Can you provide an example of a successful step-by-step plan for a complex project?"}
+{"id": "q-32f49290", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "How do you ensure accessibility in responsive layouts created with CSS Grid and Flexbox?"}
+{"id": "q-33914cae", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What is the role of 'tabindex' in making HTML forms accessible, and how should it be implemented?"}
+{"id": "q-33a29fbb", "category": "python", "topic": "async programming", "prompt": "What are some common pitfalls when dealing with async operations in Python?"}
+{"id": "q-357dcbde", "category": "sql_systems", "topic": "REST API design", "prompt": "What are the key principles of REST API design that I should keep in mind when developing my API?"}
+{"id": "q-35a93e90", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "How do I systematically approach debugging complex CSS specificity issues in a large codebase?"}
+{"id": "q-35aa8b55", "category": "python", "topic": "file I/O and parsing", "prompt": "How can I efficiently read and write XML files in Java with minimal memory usage?"}
+{"id": "q-35b0d201", "category": "reasoning", "topic": "logic puzzles", "prompt": "How can you efficiently solve a nonogram, often called a Picross or Griddlers puzzle?"}
+{"id": "q-35da4744", "category": "sql_systems", "topic": "database indexing", "prompt": "What are the considerations when deciding between single-column and multi-column indexing?"}
+{"id": "q-362dc9b0", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "How do SQL joins handle NULL values in a column used for joining?"}
+{"id": "q-367d90b5", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "Could you provide a simple example of how to define and use CSS variables for a dark mode color scheme?"}
+{"id": "q-36fb2e49", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What techniques can we use to optimize the loading speed of navigation menus on mobile web pages?"}
+{"id": "q-37267a24", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "What is the recommended way to handle responsive design in Tailwind CSS for mobile-first development?"}
+{"id": "q-379babc0", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What are some advanced SEO tools or methods for testing and analyzing the effectiveness of meta tags and structured data on a website?"}
+{"id": "q-379ce8bb", "category": "debugging", "topic": "CORS and network errors", "prompt": "Can you illustrate a scenario where CORS preflight requests are essential for a secure web application?"}
+{"id": "q-381df2ea", "category": "math", "topic": "algebra word problems", "prompt": "If I have a word problem involving a quadratic equation, how can I write an equation that models the situation?"}
+{"id": "q-386e2363", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How can I effectively manage form inputs using the useState hook in React?"}
+{"id": "q-389066d4", "category": "debugging", "topic": "off-by-one errors", "prompt": "How does an off-by-one error affect the output in a string concatenation problem?"}
+{"id": "q-3964d14d", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "Are there any performance considerations I should be aware of when using CSS variables for theming?"}
+{"id": "q-3971fa28", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "Are there any limitations or browser compatibility issues when using CSS variables for dark mode theming?"}
+{"id": "q-39889bbd", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What are the steps involved in using the u-substitution method to solve an integral?"}
+{"id": "q-3ac0fc1b", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What are the technical considerations for optimizing navigation menus for touch screens?"}
+{"id": "q-3b1594a6", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How can I use lazy loading to improve the initial load time of my web page?"}
+{"id": "q-3b8cb70d", "category": "debugging", "topic": "reading a stack trace", "prompt": "Is there a way to filter stack traces to show only the methods that are most likely causing performance issues?"}
+{"id": "q-3c14ef7d", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What are the best practices for implementing structured data on a website without affecting its SEO negatively?"}
+{"id": "q-3d5be340", "category": "debugging", "topic": "null and undefined bugs", "prompt": "In JavaScript, what are the best practices for initializing variables to avoid null or undefined bugs?"}
+{"id": "q-3d9348a8", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I interpret a stack trace to find the root cause of an error?"}
+{"id": "q-3d9fa8a9", "category": "python", "topic": "pandas data cleaning", "prompt": "What are some common techniques used for handling missing values in pandas DataFrames?"}
+{"id": "q-3dd5f145", "category": "python", "topic": "async programming", "prompt": "What are the best practices for ensuring that an async function does not block the execution thread?"}
+{"id": "q-3dffd34d", "category": "sql_systems", "topic": "git workflows", "prompt": "How does the git workflow process change when working with a distributed team across different time zones?"}
+{"id": "q-3e3086f3", "category": "debugging", "topic": "off-by-one errors", "prompt": "Can you illustrate an off-by-one error in the context of a matrix traversal algorithm?"}
+{"id": "q-3e3e0e47", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "How can I test the effectiveness of my dark mode theme with CSS variables across different devices and browsers?"}
+{"id": "q-3e64c286", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How do I provide assistive technologies with dynamic content updates in an HTML form?"}
+{"id": "q-3e799d98", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are some basic commands in a shell script?"}
+{"id": "q-3f1c0bf7", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Is there a way to automatically generate API documentation with FastAPI?"}
+{"id": "q-3f2d84b2", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How does the user's scroll behavior impact the performance of mobile navigation menus?"}
+{"id": "q-3f58be8c", "category": "debugging", "topic": "off-by-one errors", "prompt": "Can you explain how off-by-one errors could lead to infinite loops in recursive function calls?"}
+{"id": "q-409b3ce1", "category": "sql_systems", "topic": "database indexing", "prompt": "Can you explain how SQL Server uses indexing to optimize queries?"}
+{"id": "q-41a0873a", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What are the basic SEO meta tags that should be included on a webpage to optimize its search engine ranking?"}
+{"id": "q-4252715c", "category": "sql_systems", "topic": "database indexing", "prompt": "Can you explain the difference between a clustered index and a non-clustered index?"}
+{"id": "q-426183aa", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What role do algorithmic complexity and choice of data structures play in performance bottlenecks?"}
+{"id": "q-42c3ee53", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "How can I implement responsive design using Tailwind CSS's breakpoint utilities?"}
+{"id": "q-4376a5e1", "category": "debugging", "topic": "build and dependency errors", "prompt": "How can I clean my project to ensure a fresh start before attempting to build again after encountering errors?"}
+{"id": "q-439d530b", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "What are the essential components of a web application, and how do they interact in a simple way?"}
+{"id": "q-43d150e8", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "What are CSS variables, and how can they be used for implementing a dark mode theme?"}
+{"id": "q-43d6e2cb", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How can we design navigation menus that are accessible for users with disabilities on mobile devices?"}
+{"id": "q-43e85660", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How does the performance of these two database systems compare in high-load environments?"}
+{"id": "q-44134d3c", "category": "sql_systems", "topic": "REST API design", "prompt": "How does authentication and authorization work in a RESTful API, and what are some commonly used methods?"}
+{"id": "q-441fb935", "category": "python", "topic": "pandas data cleaning", "prompt": "How would you approach dealing with outliers in a pandas DataFrame?"}
+{"id": "q-445ab277", "category": "reasoning", "topic": "logic puzzles", "prompt": "What resources or tools can I use to help me practice and improve my skills in logic puzzles?"}
+{"id": "q-45129a4e", "category": "debugging", "topic": "reading a stack trace", "prompt": "What does the \"backtrace\" keyword in the output signify in a Perl stack trace?"}
+{"id": "q-45381a29", "category": "python", "topic": "classes and dataclasses", "prompt": "Can you explain the difference between class inheritance and composition in object-oriented programming?"}
+{"id": "q-45d8db2e", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What is the role of structured data in SEO, and how does it differ from meta tags?"}
+{"id": "q-4626150b", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How often should I review and adjust my step-by-step plan to ensure it remains relevant?"}
+{"id": "q-46487689", "category": "python", "topic": "unit testing with pytest", "prompt": "What is the role of `pytest.mark` in organizing and running tests?"}
+{"id": "q-469a7be7", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Could you explain how to use Pydantic models with FastAPI for request validation?"}
+{"id": "q-46a3694a", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "What are the performance implications of using a large number of utility classes in Tailwind CSS for a web application?"}
+{"id": "q-46a89011", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "Can you explain the concept of a definite integral and provide an example of its calculation?"}
+{"id": "q-47065864", "category": "sql_systems", "topic": "database indexing", "prompt": "Are there any best practices for implementing indexing in NoSQL databases like MongoDB?"}
+{"id": "q-4776d949", "category": "math", "topic": "algebra word problems", "prompt": "Can you explain how to use algebra to solve for an unknown variable in a word problem involving a proportion?"}
+{"id": "q-47e2912d", "category": "javascript_react", "topic": "testing with Jest", "prompt": "How do I write tests for conditional logic, such as testing that a function returns true only when a certain condition is met?"}
+{"id": "q-47f2de40", "category": "javascript_react", "topic": "React component design", "prompt": "How do I use the `useReducer` hook in React for complex state logic?"}
+{"id": "q-480242cb", "category": "debugging", "topic": "race conditions", "prompt": "What is a race condition in the context of concurrent programming, and can you give me a simple example?"}
+{"id": "q-481f8474", "category": "debugging", "topic": "off-by-one errors", "prompt": "What are the common mistakes that lead to off-by-one errors when using dynamic arrays?"}
+{"id": "q-48b18cdf", "category": "math", "topic": "number theory", "prompt": "What is the Sieve of Eratosthenes, and how does it help in finding prime numbers?"}
+{"id": "q-48b301c1", "category": "python", "topic": "data structures and algorithms", "prompt": "Could you provide a real-world example where a graph data structure would be more beneficial than a tree structure?"}
+{"id": "q-48c539e5", "category": "python", "topic": "data structures and algorithms", "prompt": "Can you explain the difference between linear and binary search algorithms?"}
+{"id": "q-48de50e7", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "Are there any best practices for managing memory when working with large datasets in JavaScript?"}
+{"id": "q-49095608", "category": "math", "topic": "linear algebra with matrices", "prompt": "How does the rank of a matrix relate to the solutions of the linear system Ax = b?"}
+{"id": "q-491b0862", "category": "python", "topic": "data structures and algorithms", "prompt": "What are the main factors that affect the space complexity of a data structure?"}
+{"id": "q-49a7f960", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "What's the basic idea behind closures in JavaScript, and how do they function?"}
+{"id": "q-49bc78b6", "category": "math", "topic": "linear algebra with matrices", "prompt": "How does one compute the determinant of a square matrix, and why is it important?"}
+{"id": "q-4a3a9773", "category": "debugging", "topic": "race conditions", "prompt": "What are the challenges of debugging race conditions, and what strategies can be employed to identify them?"}
+{"id": "q-4aa19a10", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What tools can I use to profile and diagnose performance bottlenecks in a large-scale system?"}
+{"id": "q-4aadcf36", "category": "sql_systems", "topic": "database indexing", "prompt": "What is the impact of indexes on write operations in a database?"}
+{"id": "q-4b1d505f", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are the essential elements of a compelling landing page layout, and how do they contribute to conversion rates?"}
+{"id": "q-4b6158fc", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "What are TypeScript types and how do they differ from JavaScript types?"}
+{"id": "q-4bb3914b", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Are there any tools or plugins that integrate with Jest to help with more complex testing scenarios like end-to-end testing or mocking external APIs?"}
+{"id": "q-4be0a464", "category": "reasoning", "topic": "logic puzzles", "prompt": "Can you provide a step-by-step guide on solving a Rubik's Cube puzzle?"}
+{"id": "q-4c64dff0", "category": "debugging", "topic": "reading a stack trace", "prompt": "Is it possible to get stack traces from a running application without stopping it?"}
+{"id": "q-4cd9dd91", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "What are the best practices for naming Tailwind CSS classes to keep your codebase readable and organized?"}
+{"id": "q-4cdd5287", "category": "sql_systems", "topic": "git workflows", "prompt": "How does git workflow help in preventing merge conflicts in a collaborative project?"}
+{"id": "q-4db585bd", "category": "math", "topic": "number theory", "prompt": "Can you explain Fermat's Little Theorem and how it's used in cryptography?"}
+{"id": "q-4dc60cd5", "category": "sql_systems", "topic": "database indexing", "prompt": "What strategies can be employed to manage index maintenance and overhead?"}
+{"id": "q-4df3ead0", "category": "sql_systems", "topic": "git workflows", "prompt": "How can you set up Git hooks to automate workflow tasks?"}
+{"id": "q-4f2499f9", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How can I use FastAPI to implement token-based authentication?"}
+{"id": "q-4f6489df", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What are some common pitfalls to avoid when creating a step-by-step plan for a project?"}
+{"id": "q-4f994c36", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "What are the best practices for managing headers and credentials during fetch requests?"}
+{"id": "q-4fb2748e", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What tools are available for detecting memory leaks that could lead to performance issues?"}
+{"id": "q-4fc85fad", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What is the initial step in the step-by-step planning process for a new software project?"}
+{"id": "q-5038f863", "category": "reasoning", "topic": "logic puzzles", "prompt": "How do you tackle a logic puzzle that involves multiple variables and constraints?"}
+{"id": "q-520c5779", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How can I ensure that each step in my plan is realistic and achievable?"}
+{"id": "q-53bf4efd", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I differentiate between primary and secondary causes in a stack trace?"}
+{"id": "q-547392d7", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How does the useContext hook help in managing global state across components, and when should you use it?"}
+{"id": "q-55081d33", "category": "math", "topic": "algebra word problems", "prompt": "How can we model the relationship between the time spent studying and the resulting test scores using an algebraic equation?"}
+{"id": "q-552888a4", "category": "math", "topic": "linear algebra with matrices", "prompt": "Can you describe the use of matrix decomposition techniques like LU decomposition in solving linear systems?"}
+{"id": "q-5531704c", "category": "math", "topic": "statistics and averages", "prompt": "What role does the average play in the context of big data analytics?"}
+{"id": "q-5538b2d3", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What role does the \"Call-to-Action\" (CTA) play in the layout of a landing page?"}
+{"id": "q-55e6b474", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are the basic components of a shell script and how do they work together?"}
+{"id": "q-55f60ce7", "category": "javascript_react", "topic": "DOM manipulation and events", "prompt": "How does event delegation work and how can it be used to manage events in a large document efficiently?"}
+{"id": "q-560f90c4", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How do modern browsers optimize the loading of fonts and images?"}
+{"id": "q-56146e5b", "category": "sql_systems", "topic": "git workflows", "prompt": "What is a Git rebase and when should I use it?"}
+{"id": "q-56460686", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "How do you apply the chain rule to find the derivative of \\( h(x) = \\cos(2x^2) \\)?"}
+{"id": "q-574e0083", "category": "debugging", "topic": "off-by-one errors", "prompt": "What are the consequences of an off-by-one error in a graphical user interface layout?"}
+{"id": "q-57989cd7", "category": "math", "topic": "statistics and averages", "prompt": "Can you explain how to calculate the mode in a list of numerical values?"}
+{"id": "q-579f813c", "category": "math", "topic": "algebra word problems", "prompt": "Suppose we have a system of two linear equations representing the constraints of a problem. How can we solve for the variables using algebra?"}
+{"id": "q-57da9b07", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are the essential considerations for accessible color contrast in HTML form elements?"}
+{"id": "q-58596874", "category": "math", "topic": "number theory", "prompt": "What are the basic principles behind Euler's totient function?"}
+{"id": "q-595685e1", "category": "python", "topic": "classes and dataclasses", "prompt": "How do dataclasses introduced in Python 3.7 differ from traditional classes?"}
+{"id": "q-59dfd2f7", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "How can you parse JSON responses in Fetch API calls?"}
+{"id": "q-59ec54a0", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "In what ways can I optimize a landing page's sections for mobile devices?"}
+{"id": "q-5a1ff5d0", "category": "sql_systems", "topic": "shell scripting", "prompt": "How can I create and use variables in a shell script?"}
+{"id": "q-5a3cbc89", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "How do I convert an existing Flexbox layout to a responsive CSS Grid layout while maintaining the same visual structure?"}
+{"id": "q-5b362ca9", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "What are some common pitfalls to avoid when using the Fetch API for error handling?"}
+{"id": "q-5b8d5690", "category": "debugging", "topic": "race conditions", "prompt": "What is the role of synchronization primitives like mutexes and semaphores in managing race conditions?"}
+{"id": "q-5bb045f7", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are some best practices for writing compelling headlines for landing page sections?"}
+{"id": "q-5bccfb35", "category": "math", "topic": "number theory", "prompt": "How do cryptographers use number theory to design secure encryption algorithms?"}
+{"id": "q-5be52d22", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "How should I manage retries for failed Fetch requests in a production environment?"}
+{"id": "q-5c774b0c", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "What are the performance implications of using CSS animations on a website?"}
+{"id": "q-5cdedacb", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I programmatically access the local variable table from a stack trace?"}
+{"id": "q-5cf53736", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How does the viewport meta tag influence mobile navigation menu behavior, and how should it be configured?"}
+{"id": "q-5d4fe818", "category": "math", "topic": "probability and combinatorics", "prompt": "What is the significance of the principle of inclusion-exclusion in combinatorics, and how would you apply it to count the number of elements in the union of overlapping sets?"}
+{"id": "q-5d69c24c", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How do modal dialogs affect the user experience, and what are potential issues developers should be aware of?"}
+{"id": "q-5d9b4690", "category": "javascript_react", "topic": "async/await and promises", "prompt": "How does JavaScript's event loop handle async/await functions, and does it differ from how it handles Promises?"}
+{"id": "q-5df65043", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "Can you explain how the `fr` unit in CSS Grid works when designing responsive web pages?"}
+{"id": "q-5dfc2848", "category": "python", "topic": "file I/O and parsing", "prompt": "Can you demonstrate how to parse a YAML file in a Ruby on Rails application?"}
+{"id": "q-5e2adc2e", "category": "debugging", "topic": "off-by-one errors", "prompt": "Why do off-by-one errors often occur in binary search algorithms?"}
+{"id": "q-5e2be2f8", "category": "debugging", "topic": "off-by-one errors", "prompt": "Can you provide an example of an off-by-one error in a binary search algorithm and how to correct it?"}
+{"id": "q-5ed8096c", "category": "python", "topic": "classes and dataclasses", "prompt": "What are classes, and how do they differ from other programming constructs like structs or dictionaries in Python?"}
+{"id": "q-5eebeb71", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How do the community support and resources for these two programming languages differ?"}
+{"id": "q-5f0b1fb3", "category": "sql_systems", "topic": "REST API design", "prompt": "How do I choose the appropriate HTTP methods (GET, POST, PUT, DELETE, etc.) for my RESTful resources?"}
+{"id": "q-5f5b8741", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "What strategies can I use to ensure that my CSS Grid layout is still functional on smaller, mobile devices?"}
+{"id": "q-5f648673", "category": "math", "topic": "geometry and trigonometry", "prompt": "What are the key differences between Euclidean and non-Euclidean geometries?"}
+{"id": "q-60e75c2d", "category": "debugging", "topic": "off-by-one errors", "prompt": "How does an off-by-one error manifest in the calculation of factorial values when using recursion?"}
+{"id": "q-611320ca", "category": "debugging", "topic": "race conditions", "prompt": "Is it possible for race conditions to occur in distributed systems, and if so, how are they different from those in single-machine environments?"}
+{"id": "q-61793cca", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How do you trap the focus within a modal dialog to ensure it doesn't leave until the user has interacted with it?"}
+{"id": "q-61eb1e33", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are some common techniques for writing conditional statements in shell scripts?"}
+{"id": "q-62268436", "category": "reasoning", "topic": "comparing two technical options", "prompt": "What are the cost implications of choosing between these two virtual machines for cloud computing?"}
+{"id": "q-62943d66", "category": "python", "topic": "async programming", "prompt": "Can you provide a real-world example where using async/await would significantly simplify code complexity?"}
+{"id": "q-62ca7b51", "category": "python", "topic": "pandas data cleaning", "prompt": "What are some common string operations I can perform using pandas?"}
+{"id": "q-63783077", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "In what ways can global variables lead to memory leaks in JavaScript?"}
+{"id": "q-638ef14e", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "What are some common challenges when combining CSS Grid and Flexbox for responsive designs?"}
+{"id": "q-639433a4", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What techniques can be used to measure and analyze the performance impact of fonts on a webpage?"}
+{"id": "q-63b99b1c", "category": "math", "topic": "probability and combinatorics", "prompt": "If a fair coin is tossed 10 times, what is the probability of getting exactly 6 heads?"}
+{"id": "q-63dc0098", "category": "debugging", "topic": "build and dependency errors", "prompt": "Why might a continuous integration server fail to build my application even though my local builds succeed?"}
+{"id": "q-64213163", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "Can you explain the concept of Cartesian product in SQL joins and provide an example of when it might occur unintentionally?"}
+{"id": "q-642bd5b9", "category": "javascript_react", "topic": "React component design", "prompt": "What is the recommended way to handle form inputs and state in a React functional component?"}
+{"id": "q-6477494c", "category": "math", "topic": "linear algebra with matrices", "prompt": "How does the trace of a matrix relate to its eigenvalues?"}
+{"id": "q-64cc5c01", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What are the performance implications of using multiple middlewares in a Node.js application?"}
+{"id": "q-65326969", "category": "python", "topic": "classes and dataclasses", "prompt": "How do you create and access class attributes, and what are the differences between class and instance attributes?"}
+{"id": "q-653a3fba", "category": "math", "topic": "probability and combinatorics", "prompt": "Can you demonstrate how to use the binomial coefficient to solve a problem involving the probability of obtaining a certain number of heads in 10 coin flips?"}
+{"id": "q-65901938", "category": "python", "topic": "data structures and algorithms", "prompt": "In what scenarios is a stack preferable to a queue for managing data?"}
+{"id": "q-66ffd7ed", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "Can you explain the concept of \"visual weight\" in the context of SVG icons and how it contributes to hierarchy?"}
+{"id": "q-67095240", "category": "python", "topic": "unit testing with pytest", "prompt": "What are some advanced features of pytest that can help with test reporting and visualization?"}
+{"id": "q-670dea3b", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "Can you explain how to create a hamburger menu that expands and collapses smoothly on click for a mobile web application?"}
+{"id": "q-67d803ac", "category": "math", "topic": "statistics and averages", "prompt": "How can I calculate the median in a dataset where the numbers are arranged in ascending order?"}
+{"id": "q-67eb0b1b", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How can I deploy a Flask API to a cloud service like AWS or Heroku?"}
+{"id": "q-680fec59", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are some strategies for balancing persuasive copywriting with factual accuracy on a landing page?"}
+{"id": "q-68739cb0", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "What are the advantages of using Pydantic models in FastAPI for request validation?"}
+{"id": "q-694528a4", "category": "python", "topic": "file I/O and parsing", "prompt": "What is the significance of buffering in file I/O operations, and how can it be controlled in Java?"}
+{"id": "q-69583c29", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How can form validation be made accessible for users who rely on screen readers?"}
+{"id": "q-6a3f1dc2", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How does TypeScript handle generic type resolution, and what are some tips for debugging generic-related errors?"}
+{"id": "q-6acad563", "category": "python", "topic": "pandas data cleaning", "prompt": "Can you explain how to normalize a column in a pandas DataFrame?"}
+{"id": "q-6acc3267", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "How can A/B testing be applied to landing page sections and copywriting to optimize for higher conversion rates?"}
+{"id": "q-6b99157a", "category": "reasoning", "topic": "comparing two technical options", "prompt": "What are the cost implications of implementing Option A versus Option B for a medium-sized project?"}
+{"id": "q-6bbe78f0", "category": "sql_systems", "topic": "REST API design", "prompt": "Could you provide some best practices for designing idempotent and safe REST API endpoints?"}
+{"id": "q-6bce3837", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What are the key steps involved in a typical project planning process?"}
+{"id": "q-6c10256d", "category": "python", "topic": "pandas data cleaning", "prompt": "How do you perform one-hot encoding in pandas?"}
+{"id": "q-6cdec93d", "category": "debugging", "topic": "CORS and network errors", "prompt": "What is the impact of CORS on performance, and how can you mitigate any negative effects?"}
+{"id": "q-6d4f38d1", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "Can visual hierarchy principles be applied to groups of SVG icons or only individual icons?"}
+{"id": "q-6d628a98", "category": "math", "topic": "number theory", "prompt": "Can you explain Fermat's Little Theorem and its significance in number theory?"}
+{"id": "q-6e949d81", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "How can I use Tailwind CSS's JIT mode to generate classes on-demand and reduce the CSS file size?"}
+{"id": "q-6ec1dc23", "category": "math", "topic": "geometry and trigonometry", "prompt": "What are some practical applications of trigonometry in the field of engineering?"}
+{"id": "q-6f43cdd5", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How can you create a dismissible modal dialog that closes when the escape key is pressed?"}
+{"id": "q-6f5685e4", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "Can you explain the concept of critical rendering path and its importance in web performance?"}
+{"id": "q-6f6d8d8d", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What are the steps to create a custom middleware function in Node.js?"}
+{"id": "q-6f7420d4", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What steps can be taken to ensure color contrast in form elements meets WCAG (Web Content Accessibility Guidelines) standards?"}
+{"id": "q-707e8959", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "Can you demonstrate how to debug conflicting CSS rules using browser developer tools?"}
+{"id": "q-70d71323", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How do SVG icons benefit responsive web design compared to traditional image formats like JPEG or PNG?"}
+{"id": "q-710f8441", "category": "python", "topic": "data structures and algorithms", "prompt": "How does the concept of amortized analysis provide a more accurate performance measurement of a data structure than average-case analysis?"}
+{"id": "q-71339bdf", "category": "reasoning", "topic": "logic puzzles", "prompt": "What are the basic principles of solving a classic logic puzzle like Sudoku?"}
+{"id": "q-71364592", "category": "javascript_react", "topic": "React hooks and state", "prompt": "Can you explain how useState hook works in React and provide an example of its basic usage?"}
+{"id": "q-71db9909", "category": "debugging", "topic": "race conditions", "prompt": "What programming languages or constructs are particularly prone to race conditions, and why?"}
+{"id": "q-723cbbe7", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "How does the use of complex data structures like closures and callbacks in JavaScript complicate memory management and lead to potential leaks?"}
+{"id": "q-72b590d2", "category": "math", "topic": "linear algebra with matrices", "prompt": "How does the trace of a matrix relate to its eigenvalues, and what are some of its properties?"}
+{"id": "q-72e67c30", "category": "debugging", "topic": "CORS and network errors", "prompt": "Can you explain the difference between a CORS preflight request and a simple request?"}
+{"id": "q-73e8e222", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What are some common pitfalls to avoid when creating mobile navigation menus?"}
+{"id": "q-75c18c52", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "Could you provide an example of a common mistake related to CSS specificity that can lead to debugging challenges?"}
+{"id": "q-75cfa2d1", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What strategies can I use to prevent middleware from leaking sensitive information in my Node.js application?"}
+{"id": "q-75d8061f", "category": "sql_systems", "topic": "Docker basics", "prompt": "Can you explain the difference between a Docker container and a Docker image?"}
+{"id": "q-761e91e4", "category": "sql_systems", "topic": "database indexing", "prompt": "How does the Oracle database utilize indexes for faster data retrieval?"}
+{"id": "q-768e8d46", "category": "python", "topic": "regular expressions", "prompt": "How can I use lookaheads and lookbehinds in regex to enforce a specific pattern position?"}
+{"id": "q-76e67eb3", "category": "debugging", "topic": "CORS and network errors", "prompt": "What is CORS and how does it protect web applications from certain types of network attacks?"}
+{"id": "q-76eee354", "category": "reasoning", "topic": "step-by-step planning", "prompt": "Could you provide an example of a well-structured planning document?"}
+{"id": "q-770d3db2", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How can I efficiently incorporate SVG icons into my HTML document?"}
+{"id": "q-77aa34f6", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "What are the primary differences between imperative and declarative programming paradigms, and how do they affect code readability?"}
+{"id": "q-781c9ae1", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How do I determine the necessary resources for each step in my plan?"}
+{"id": "q-78dd9481", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "Could you clarify how a loop functions in programming with an easy-to-understand analogy?"}
+{"id": "q-792bc414", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What are some common pitfalls to avoid when implementing lazy loading for images?"}
+{"id": "q-7943b400", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "What are the common pitfalls when using generics in TypeScript?"}
+{"id": "q-79a6d35d", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "Can meta tags and structured data be used together to improve a webpage's SEO, and if so, how?"}
+{"id": "q-79cb3ec9", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What is the fundamental theorem of calculus and how does it connect differentiation and integration?"}
+{"id": "q-7a0f461a", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Can you explain the concept of focus trapping in modal dialogs, and why it's important?"}
+{"id": "q-7a28f672", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How do TypeScript's conditional types interact with generics?"}
+{"id": "q-7a50566f", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "In what scenarios would you recommend using Tailwind CSS's `@apply` directive over inline styles?"}
+{"id": "q-7a7bc6c2", "category": "debugging", "topic": "build and dependency errors", "prompt": "In what ways can a transitive dependency lead to a build error, and how can I resolve it?"}
+{"id": "q-7bb4c37b", "category": "debugging", "topic": "build and dependency errors", "prompt": "I encountered a \"DependencyConflict\" error, what steps should I take to diagnose and fix it?"}
+{"id": "q-7bbb74e8", "category": "debugging", "topic": "race conditions", "prompt": "How do modern programming languages and compilers help prevent race conditions?"}
+{"id": "q-7bcb36de", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What is a modal dialog, and how does it differ from a pop-up window?"}
+{"id": "q-7c163c3d", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What are some best practices for implementing accessibility in modal dialogs for users who rely on screen readers?"}
+{"id": "q-7ce68bd0", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I parse a stack trace to identify the function names and their call stack?"}
+{"id": "q-7cf0a6f5", "category": "math", "topic": "linear algebra with matrices", "prompt": "What is a matrix, and how is it used in linear algebra?"}
+{"id": "q-7d132a3a", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How does the `aria-modal` attribute work with modals, and what are its implications for keyboard and screen reader users?"}
+{"id": "q-7daa7050", "category": "python", "topic": "data structures and algorithms", "prompt": "Can you explain the concept of space-time trade-offs in data structures?"}
+{"id": "q-7e053e4f", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What are the best practices for optimizing web font performance?"}
+{"id": "q-7e36aaf2", "category": "math", "topic": "number theory", "prompt": "Can you explain how quadratic residues are determined for a given prime number?"}
+{"id": "q-7e4dc3b2", "category": "sql_systems", "topic": "shell scripting", "prompt": "Can you explain the use of loops in shell scripting with an example?"}
+{"id": "q-7e4fb07e", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How do I handle database connections in FastAPI applications?"}
+{"id": "q-7e63fba5", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What is the process of integrating a product of two functions, say \\( u(x) \\) and \\( v(x) \\), using integration by parts?"}
+{"id": "q-7efa0de7", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What considerations should be taken into account when designing a modal dialog that contains multiple focusable elements to improve accessibility?"}
+{"id": "q-7f93bc7b", "category": "reasoning", "topic": "comparing two technical options", "prompt": "Which option provides better scalability for our application in the long run?"}
+{"id": "q-7fb20c90", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How does implementing lazy loading impact the initial load time of a webpage?"}
+{"id": "q-809e0dde", "category": "sql_systems", "topic": "REST API design", "prompt": "How do you determine the data format (JSON, XML, etc.) to use in a REST API?"}
+{"id": "q-813cdee4", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "What's the preferred way to implement OAuth authentication in FastAPI?"}
+{"id": "q-81505b6d", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "What practices can I follow to prevent memory leaks when using third-party JavaScript libraries?"}
+{"id": "q-8160748d", "category": "debugging", "topic": "build and dependency errors", "prompt": "How can I troubleshoot build failures when the build system fails to detect a required environment variable?"}
+{"id": "q-81762193", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "How would I integrate CSS variables for dark mode with a design system or a style guide in a large-scale web project?"}
+{"id": "q-81a9bbbe", "category": "python", "topic": "async programming", "prompt": "What is the fundamental difference between synchronous and asynchronous programming in JavaScript?"}
+{"id": "q-81c24e72", "category": "python", "topic": "async programming", "prompt": "What are the key differences between synchronous and asynchronous programming models?"}
+{"id": "q-82cac1a5", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How do you handle complex state logic with React's useState hook?"}
+{"id": "q-82f4a875", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How do SVG icons compare to font icons in terms of performance and accessibility?"}
+{"id": "q-82ffb906", "category": "debugging", "topic": "race conditions", "prompt": "How can I use tools like ThreadSanitizer to detect and resolve race conditions in my codebase?"}
+{"id": "q-83686ead", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "Can you give me an example of how to write body copy for a landing page that explains a complex product?"}
+{"id": "q-84049b7e", "category": "python", "topic": "pandas data cleaning", "prompt": "How can I visualize the data cleaning process for better understanding of the dataset in pandas?"}
+{"id": "q-84143795", "category": "python", "topic": "classes and dataclasses", "prompt": "Can you explain the concept of abstract classes in Python and their use cases?"}
+{"id": "q-84252d89", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How can you handle error responses in FastAPI?"}
+{"id": "q-8456549f", "category": "debugging", "topic": "CORS and network errors", "prompt": "How can you ensure that CORS headers are properly set when using an API proxy?"}
+{"id": "q-8481f166", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "How does the structure of subheadlines in a landing page copy contribute to a clear and compelling narrative?"}
+{"id": "q-84ec5e9c", "category": "javascript_react", "topic": "React component design", "prompt": "Can you provide an example of how to implement the Flux pattern in a React application?"}
+{"id": "q-854b1508", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Can you outline a strategy for managing focus for a tab-completion modal dialog in a complex web application?"}
+{"id": "q-85a973cd", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "What are SQL joins, and how can they be used to combine rows from two or more tables based on a related column between them?"}
+{"id": "q-86291a0a", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How can I identify a performance bottleneck in a multithreaded environment?"}
+{"id": "q-8644486c", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "Is it possible to apply Tailwind CSS utilities conditionally based on a certain state or attribute in a JavaScript application?"}
+{"id": "q-8666262d", "category": "math", "topic": "statistics and averages", "prompt": "What statistical tests can I use to determine if the average of my sample significantly differs from the average of another sample?"}
+{"id": "q-867f06ed", "category": "javascript_react", "topic": "React component design", "prompt": "How can I ensure my React components are reusable?"}
+{"id": "q-870735a5", "category": "javascript_react", "topic": "React hooks and state", "prompt": "What is the significance of the useCallback hook, and when should it be used?"}
+{"id": "q-87bd7e83", "category": "math", "topic": "number theory", "prompt": "What is the Fundamental Theorem of Arithmetic, and why is it important?"}
+{"id": "q-87e6508d", "category": "debugging", "topic": "reading a stack trace", "prompt": "Can stack traces give me information about the memory usage of my application?"}
+{"id": "q-88265819", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What is the purpose of modal dialogs in a web application?"}
+{"id": "q-8917cb6c", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How can you make dynamic content updates in an accessible HTML form for screen reader users?"}
+{"id": "q-892ab811", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "What are some common pitfalls to avoid when using CSS variables for theming and how can I prevent them?"}
+{"id": "q-89b1456a", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "Is it possible to have nested Grid containers with Flexbox items, and what are the considerations?"}
+{"id": "q-8a1dac14", "category": "reasoning", "topic": "comparing two technical options", "prompt": "In terms of security, which option provides more robust defenses?"}
+{"id": "q-8a3349ba", "category": "reasoning", "topic": "comparing two technical options", "prompt": "Can you compare the security features of these two cloud storage services?"}
+{"id": "q-8ace94f1", "category": "javascript_react", "topic": "async/await and promises", "prompt": "Are there any situations where using async/await is not advisable or could lead to unintended consequences?"}
+{"id": "q-8adbc008", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What strategies can I employ to ensure font rendering is optimized across different browsers and devices?"}
+{"id": "q-8b63a0f9", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "What are the limitations of SVG when it comes to creating complex vector graphics?"}
+{"id": "q-8bb77086", "category": "javascript_react", "topic": "React component design", "prompt": "Can you explain the concept of props in React and how they enhance component design?"}
+{"id": "q-8bbc5dd8", "category": "debugging", "topic": "CORS and network errors", "prompt": "Are there any security concerns related to misconfiguring CORS on a server?"}
+{"id": "q-8cfa4dce", "category": "python", "topic": "data structures and algorithms", "prompt": "Can you describe how the depth-first search algorithm works and give an example of its use?"}
+{"id": "q-8d01592b", "category": "debugging", "topic": "null and undefined bugs", "prompt": "When using a third-party library, how can I determine whether a function should expect a null or undefined value as an argument?"}
+{"id": "q-8d13b9ce", "category": "debugging", "topic": "reading a stack trace", "prompt": "How do I handle stack traces from multiple threads or asynchronous tasks in a single application?"}
+{"id": "q-8d20ac06", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How can the size and color of SVG icons impact their effectiveness in conveying information?"}
+{"id": "q-8df479a4", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "What tools or methods can I use to detect memory leaks in a JavaScript application?"}
+{"id": "q-8e1fb0f6", "category": "debugging", "topic": "race conditions", "prompt": "How do race conditions usually manifest in multi-threaded applications, and what are some common symptoms?"}
+{"id": "q-8e4de70d", "category": "reasoning", "topic": "logic puzzles", "prompt": "Can you suggest any logic puzzles that are beginner-friendly to help me start practicing?"}
+{"id": "q-8e543afa", "category": "javascript_react", "topic": "React component design", "prompt": "What are some patterns for managing side effects in React functional components?"}
+{"id": "q-8e66e6be", "category": "debugging", "topic": "reading a stack trace", "prompt": "Can stack traces reveal information about deadlocks or race conditions in my code?"}
+{"id": "q-8e7f9abf", "category": "javascript_react", "topic": "React hooks and state", "prompt": "Could you explain how to use the useContext hook to manage global state without Redux?"}
+{"id": "q-8ef46962", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What are the advantages of using Jest snapshot testing in React applications?"}
+{"id": "q-8efb3dd2", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What are some common challenges developers face when implementing keyboard navigation in modal dialogs?"}
+{"id": "q-8f1f4894", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "Can you explain the concept of \"utility classes\" in Tailwind CSS and give an example of their usage?"}
+{"id": "q-8fbb4312", "category": "python", "topic": "pandas data cleaning", "prompt": "What methods are available in pandas for dealing with inconsistent data types within columns?"}
+{"id": "q-9019777f", "category": "debugging", "topic": "CORS and network errors", "prompt": "Can you explain the role of the `Access-Control-Allow-Origin` header in CORS?"}
+{"id": "q-9048ca09", "category": "sql_systems", "topic": "REST API design", "prompt": "What are some common HTTP methods used in REST API design, and what are their purposes?"}
+{"id": "q-90886aed", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "What are some common patterns for retrying failed fetch requests?"}
+{"id": "q-90a9c562", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How do CDN services enhance the performance of images and other static assets on my website?"}
+{"id": "q-90e09938", "category": "debugging", "topic": "CORS and network errors", "prompt": "Can CORS issues occur when using third-party APIs, and how might they be different from CORS errors experienced in a server-to-server interaction?"}
+{"id": "q-9106abe5", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are some common pitfalls to avoid when creating accessible HTML forms for users with motor disabilities?"}
+{"id": "q-916c1d94", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "Could you explain the difference between a memory leak and a slow memory release in JavaScript?"}
+{"id": "q-91df0e29", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "Can lazy loading improve the performance of a webpage with a large number of images?"}
+{"id": "q-91ea0f87", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What role does storytelling play in the copywriting of landing pages, and how can it be effectively implemented?"}
+{"id": "q-91ee3447", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "What are some best practices to follow when writing CSS to minimize specificity conflicts?"}
+{"id": "q-92099eb4", "category": "reasoning", "topic": "logic puzzles", "prompt": "What strategies can I use to identify patterns or rules within a complex logic puzzle quickly?"}
+{"id": "q-92754c90", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What are the trade-offs between optimizing for CPU and memory usage in terms of performance?"}
+{"id": "q-927c75df", "category": "javascript_react", "topic": "async/await and promises", "prompt": "How does the performance of an async/await implementation compare to using thenable objects for handling promises?"}
+{"id": "q-929972d0", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How does TypeScript's generics differ from TypeScript's `any` type?"}
+{"id": "q-92c8b820", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are the advantages and disadvantages of using built-in shell commands versus external programs in a script?"}
+{"id": "q-92f23796", "category": "debugging", "topic": "build and dependency errors", "prompt": "What are some best practices to prevent dependency conflicts when using package managers like Maven or Gradle?"}
+{"id": "q-93264ecc", "category": "debugging", "topic": "build and dependency errors", "prompt": "What are the best practices for managing dependencies to avoid build errors in a project?"}
+{"id": "q-93b69927", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How does the StrictMode feature in React interact with hooks like useState and useEffect?"}
+{"id": "q-93dd1d24", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "What are the basic steps to set up a simple web API with Flask?"}
+{"id": "q-9485ffce", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What is the role of load balancing in mitigating performance bottlenecks in distributed systems?"}
+{"id": "q-94969071", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "Can you explain the difference between srcset and sizes attributes for responsive images?"}
+{"id": "q-94a8234c", "category": "sql_systems", "topic": "database indexing", "prompt": "How does a B-tree index improve database performance?"}
+{"id": "q-95bbd937", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How does the use of `setTimeout` with `requestAnimationFrame` help with focus management in modal dialogs?"}
+{"id": "q-95dfc926", "category": "javascript_react", "topic": "testing with Jest", "prompt": "How do I set up Jest for testing in a new JavaScript project?"}
+{"id": "q-960ab76e", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "How does the addition of a new stylesheet impact the existing cascade and specificity in a website?"}
+{"id": "q-9617609f", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How do the scalability options of these two platforms vary for enterprise-level applications?"}
+{"id": "q-966182ec", "category": "python", "topic": "async programming", "prompt": "Why might I prefer using async/await over traditional promises in JavaScript?"}
+{"id": "q-96e86b7d", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How do I handle asynchronous endpoints in FastAPI, and what are the performance benefits?"}
+{"id": "q-97a3c349", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What tools or techniques can I use to insert structured data into my website's HTML?"}
+{"id": "q-97c43e1b", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What are the advantages of using middleware for request validation in Node.js applications?"}
+{"id": "q-97ef6d12", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Can you show me an example of using Jest to test asynchronous code with Promises?"}
+{"id": "q-984c1f27", "category": "python", "topic": "classes and dataclasses", "prompt": "What are properties in Python classes, and how do they differ from regular methods?"}
+{"id": "q-989e152a", "category": "math", "topic": "statistics and averages", "prompt": "What are some common misconceptions about averages in statistical data interpretation?"}
+{"id": "q-98c30ee5", "category": "python", "topic": "data structures and algorithms", "prompt": "How does the choice of a data structure influence the efficiency of searching algorithms?"}
+{"id": "q-98ccce79", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How can we implement nested navigation structures within a mobile web application without complicating the user experience?"}
+{"id": "q-98e298c1", "category": "math", "topic": "statistics and averages", "prompt": "How do you handle outliers when calculating the average of a dataset?"}
+{"id": "q-98e9fbe5", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "Can you provide a step-by-step guide on how to debug CSS cascade issues using the browser's inspect element tool?"}
+{"id": "q-995726f3", "category": "python", "topic": "regular expressions", "prompt": "What is the basic structure of a regular expression in JavaScript?"}
+{"id": "q-995af1a8", "category": "sql_systems", "topic": "database indexing", "prompt": "What is the difference between clustered and non-clustered indexes?"}
+{"id": "q-99c12e38", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What tools or software can assist in effective step-by-step project planning?"}
+{"id": "q-99cead43", "category": "javascript_react", "topic": "async/await and promises", "prompt": "Can you explain what the 'await' keyword does in an asynchronous function?"}
+{"id": "q-9a299feb", "category": "python", "topic": "async programming", "prompt": "Can you demonstrate how to use the async/await syntax to refactor a series of nested callbacks?"}
+{"id": "q-9aaabe53", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "How do I determine which CSS rule takes precedence in a case where multiple selectors apply to an element?"}
+{"id": "q-9c55c5f1", "category": "math", "topic": "geometry and trigonometry", "prompt": "What is trigonometry and how does it relate to right-angled triangles?"}
+{"id": "q-9d253434", "category": "javascript_react", "topic": "React hooks and state", "prompt": "Can you describe how to use the useEffect hook for data fetching in a React component?"}
+{"id": "q-9d5ff2ef", "category": "math", "topic": "number theory", "prompt": "Could you explain the concept of quadratic residues and how it's used in cryptographic algorithms?"}
+{"id": "q-9db4b5b8", "category": "javascript_react", "topic": "React component design", "prompt": "How can I implement form validation in a React component?"}
+{"id": "q-9e036a03", "category": "reasoning", "topic": "logic puzzles", "prompt": "Are there any logic puzzles that have a particularly high rate of return on investment in terms of mental skill development?"}
+{"id": "q-9ebbb53a", "category": "javascript_react", "topic": "DOM manipulation and events", "prompt": "Could you provide an example of using the DOM to create a to-do list application, including adding, removing, and editing tasks?"}
+{"id": "q-9ebd4e0e", "category": "python", "topic": "pandas data cleaning", "prompt": "How can I handle missing data in a pandas DataFrame?"}
+{"id": "q-9ebf571b", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How would you test the accessibility of modal dialogs to ensure they are properly managing focus?"}
+{"id": "q-9f662609", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What tools or software are recommended for creating and managing a step-by-step plan?"}
+{"id": "q-9ff973db", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "How can I create a smooth transition effect when toggling between light and dark modes using CSS variables?"}
+{"id": "q-a04fc8e1", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Can you explain the differences between pop-up modals and lightbox modals in user interface design?"}
+{"id": "q-a0aba6fa", "category": "debugging", "topic": "off-by-one errors", "prompt": "Are there any common patterns that often lead to off-by-one errors, and how can they be preempted?"}
+{"id": "q-a1480ff3", "category": "debugging", "topic": "reading a stack trace", "prompt": "What is the difference between a full and a minimal stack trace?"}
+{"id": "q-a176843c", "category": "sql_systems", "topic": "Docker basics", "prompt": "What is a Dockerfile and how is it used to create images?"}
+{"id": "q-a1db8959", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "What are the steps to convert a Flexbox layout to a CSS Grid layout for better responsiveness?"}
+{"id": "q-a2307090", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "What are the performance considerations when using joins with large datasets?"}
+{"id": "q-a265b368", "category": "sql_systems", "topic": "database indexing", "prompt": "What is the role of a composite index, and when should one be used over individual indexes?"}
+{"id": "q-a2d31be7", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How do I make a drop-down menu in a form accessible to screen reader users?"}
+{"id": "q-a2eb603e", "category": "javascript_react", "topic": "React hooks and state", "prompt": "What are the best practices for organizing multiple state variables with the useState hook in a component?"}
+{"id": "q-a32dbd01", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "What are the performance implications of using complex CSS animations on a webpage?"}
+{"id": "q-a3d4cb16", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How do I set up a background task in FastAPI for long-running operations?"}
+{"id": "q-a57854fe", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "How can improper DOM manipulation in JavaScript result in memory leaks?"}
+{"id": "q-a5a9767d", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "How does the `!important` rule affect CSS specificity and the cascade?"}
+{"id": "q-a5d6c225", "category": "javascript_react", "topic": "React hooks and state", "prompt": "What are the limitations of the useState hook in React, and when should I use useReducer instead?"}
+{"id": "q-a6841de4", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "Could you give a simple explanation of what a RESTful API is and how it works?"}
+{"id": "q-a68b0f8b", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "In JavaScript, how can asynchronous operations like AJAX requests potentially cause memory leaks?"}
+{"id": "q-a6bad105", "category": "math", "topic": "linear algebra with matrices", "prompt": "What is the determinant of a matrix, and why is it important in linear algebra?"}
+{"id": "q-a6df7171", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "In what ways can user feedback be incorporated into the design of a mobile navigation menu?"}
+{"id": "q-a71f5942", "category": "python", "topic": "file I/O and parsing", "prompt": "What are some efficient ways to parse large CSV files in Java?"}
+{"id": "q-a79930cd", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "Can you suggest a method for testing different sections of a landing page to determine which performs best?"}
+{"id": "q-a7a798c4", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How can I use A/B testing to identify potential performance bottlenecks in a live production environment?"}
+{"id": "q-a7d76666", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "Can you explain the difference between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL JOIN in SQL?"}
+{"id": "q-a8225d64", "category": "debugging", "topic": "performance bottlenecks", "prompt": "In what scenarios would I use caching to improve application performance, and what types of caching should I consider?"}
+{"id": "q-a8632687", "category": "math", "topic": "number theory", "prompt": "What are the basic principles of number theory?"}
+{"id": "q-a9886691", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How does the use of responsive images benefit web performance across different devices?"}
+{"id": "q-a9a8ae97", "category": "python", "topic": "data structures and algorithms", "prompt": "What is the difference between dynamic programming and greedy algorithms, and when should each be used?"}
+{"id": "q-a9b01249", "category": "python", "topic": "async programming", "prompt": "What are the common pitfalls when dealing with asynchronous code in JavaScript, and how can I avoid them?"}
+{"id": "q-aa89c222", "category": "sql_systems", "topic": "git workflows", "prompt": "Can you describe the use of 'gitflow' in managing releases and how it compares to other git workflows?"}
+{"id": "q-ab08327d", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How can I implement a responsive navigation menu that adapts to different screen sizes?"}
+{"id": "q-ab1375e5", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "How does Tailwind CSS handle vendor prefixes and are there any plugins or utilities for this purpose?"}
+{"id": "q-ab49ca85", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "Can you discuss the use of AJAX for dynamically updating mobile navigation menus without page refreshes?"}
+{"id": "q-ab94395e", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "Can you demonstrate how to handle HTTP errors (4xx and 5xx status codes) using the Fetch API?"}
+{"id": "q-ac0cbd35", "category": "sql_systems", "topic": "Docker basics", "prompt": "What are the steps to build and run a Docker container from an image?"}
+{"id": "q-ac106ebd", "category": "python", "topic": "classes and dataclasses", "prompt": "What are the benefits of using data classes over traditional classes in Python?"}
+{"id": "q-ac41b039", "category": "python", "topic": "pandas data cleaning", "prompt": "What are the basic steps involved in cleaning a DataFrame using pandas?"}
+{"id": "q-acce00ab", "category": "math", "topic": "linear algebra with matrices", "prompt": "Can you explain the process of diagonalization of a matrix and when it is applicable?"}
+{"id": "q-ad4d3a35", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "Can you explain the concept of the 'cascading' in CSS, and provide a basic example?"}
+{"id": "q-ae7c52f0", "category": "debugging", "topic": "race conditions", "prompt": "Can you explain the difference between a race condition and a deadlock, and how can they be prevented?"}
+{"id": "q-af7d4503", "category": "javascript_react", "topic": "async/await and promises", "prompt": "Could you describe a scenario where using async/await might lead to unexpected behavior, and how to troubleshoot it?"}
+{"id": "q-b0a827b1", "category": "sql_systems", "topic": "Docker basics", "prompt": "How can Docker containers be secured and best practices for avoiding common vulnerabilities?"}
+{"id": "q-b0b61add", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What is the proper way to handle the closing of a modal dialog, and ensure focus returns to the element that opened it?"}
+{"id": "q-b0d85d19", "category": "python", "topic": "pandas data cleaning", "prompt": "Can you explain the difference between `fillna()` and `interpolate()` in pandas?"}
+{"id": "q-b10fd094", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What is the chain rule for differentiation and can you illustrate its use with an example?"}
+{"id": "q-b12f1ec8", "category": "math", "topic": "number theory", "prompt": "Could you demonstrate how to find the prime factorization of a number?"}
+{"id": "q-b1715514", "category": "python", "topic": "classes and dataclasses", "prompt": "What are some common pitfalls when using data classes in Python, and how can they be avoided?"}
+{"id": "q-b1d9a7df", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "What is the best practice for managing exceptions when a network request fails using the Fetch API?"}
+{"id": "q-b247731d", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "What are some best practices for using generics in TypeScript to ensure code readability and maintainability?"}
+{"id": "q-b32662de", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "How can I effectively use storytelling in my landing page copy to connect with my audience?"}
+{"id": "q-b3b13629", "category": "debugging", "topic": "CORS and network errors", "prompt": "How do network errors differ from CORS errors, and how would you troubleshoot each type of issue?"}
+{"id": "q-b4e89095", "category": "python", "topic": "unit testing with pytest", "prompt": "How do I get started with writing unit tests using pytest in Python?"}
+{"id": "q-b4fffbff", "category": "debugging", "topic": "race conditions", "prompt": "What are some best practices for debugging race conditions in complex systems?"}
+{"id": "q-b5470979", "category": "python", "topic": "data structures and algorithms", "prompt": "Could you demonstrate how a binary search algorithm works with an example?"}
+{"id": "q-b5f977ae", "category": "math", "topic": "statistics and averages", "prompt": "Can you explain the difference between the mean, median, and mode in statistical analysis?"}
+{"id": "q-b633c067", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "What are the most common types of structured data (schema) used for SEO purposes?"}
+{"id": "q-b66044d4", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How does the complexity of SVG shapes affect the visual hierarchy of an icon?"}
+{"id": "q-b666a7f7", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How can I create an accessible multi-step form for users with disabilities?"}
+{"id": "q-b813d2d7", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How can network latency contribute to performance bottlenecks, and what techniques can I use to reduce its effects?"}
+{"id": "q-b88a823a", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are the basic components of an accessible HTML form?"}
+{"id": "q-b8cc94ea", "category": "reasoning", "topic": "logic puzzles", "prompt": "How do you approach a logic puzzle that requires you to find hidden patterns or connections?"}
+{"id": "q-b942d7df", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are the best practices for keyboard navigation within an HTML form?"}
+{"id": "q-b9c871ff", "category": "reasoning", "topic": "logic puzzles", "prompt": "How can I improve my pattern recognition skills to solve more complex puzzles?"}
+{"id": "q-b9f415b1", "category": "javascript_react", "topic": "React hooks and state", "prompt": "What's the best practice for using multiple useState hooks in the same functional component?"}
+{"id": "q-baaa940d", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "Can you explain how the cascade in CSS helps determine the final style of an element?"}
+{"id": "q-bb969b7b", "category": "python", "topic": "data structures and algorithms", "prompt": "What are the primary benefits of using a hash table over an array for data storage?"}
+{"id": "q-bbddd210", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "What is CSS specificity and how does it influence the cascade when multiple styles target the same element?"}
+{"id": "q-bc4ae76a", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How do browser caching strategies affect the performance of web images?"}
+{"id": "q-bc558c0f", "category": "math", "topic": "statistics and averages", "prompt": "How does the presence of outliers affect the mean and median of a dataset?"}
+{"id": "q-bc60e2a1", "category": "sql_systems", "topic": "Docker basics", "prompt": "Can you explain the difference between Docker's build context and image layers?"}
+{"id": "q-bc8cecfe", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "Can you explain the difference between the \"description\" and \"keywords\" meta tags in terms of their impact on SEO?"}
+{"id": "q-bd864405", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "Could you explain the significance of the derivative being zero to a function at a given point?"}
+{"id": "q-becce7f8", "category": "python", "topic": "async programming", "prompt": "How can I test asynchronous code effectively to ensure its correctness?"}
+{"id": "q-bedb63c4", "category": "javascript_react", "topic": "DOM manipulation and events", "prompt": "Can you explain the concept of event bubbling and how it affects event handling in the DOM?"}
+{"id": "q-bf349768", "category": "python", "topic": "classes and dataclasses", "prompt": "How do you use the @dataclass decorator, and what fields can be defined using it?"}
+{"id": "q-bfb95c02", "category": "python", "topic": "unit testing with pytest", "prompt": "What is the pytest.fixture, and how does it work with unit testing?"}
+{"id": "q-bfef9e05", "category": "debugging", "topic": "null and undefined bugs", "prompt": "In what scenarios would you intentionally assign a variable in JavaScript to null or undefined, and what are the potential risks?"}
+{"id": "q-c00f2a80", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How can I identify the slowest parts of my code when profiling a complex application?"}
+{"id": "q-c04d203b", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "Can you give a straightforward explanation of how loops work in programming?"}
+{"id": "q-c0b09f68", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "How can I ensure that my CSS variables for dark mode are accessible and provide sufficient contrast?"}
+{"id": "q-c1037ea8", "category": "math", "topic": "geometry and trigonometry", "prompt": "How is trigonometric function differentiation done in calculus?"}
+{"id": "q-c165e1d2", "category": "sql_systems", "topic": "git workflows", "prompt": "Can you explain the role of pull requests in git workflows and their benefits?"}
+{"id": "q-c1a80029", "category": "python", "topic": "pandas data cleaning", "prompt": "How can you create a pivot table in pandas to summarize dataset information?"}
+{"id": "q-c1c20edb", "category": "reasoning", "topic": "step-by-step planning", "prompt": "Can you list the main components that should be included in a detailed step-by-step plan?"}
+{"id": "q-c2495fd1", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How can I measure the success of each step in my step-by-step plan?"}
+{"id": "q-c2695dce", "category": "debugging", "topic": "null and undefined bugs", "prompt": "How can I safely handle `null` or `undefined` values in JavaScript promises or async functions?"}
+{"id": "q-c29ae4b5", "category": "debugging", "topic": "null and undefined bugs", "prompt": "How do the concepts of null and undefined in JavaScript relate to other programming languages, and what are some key differences to watch out for?"}
+{"id": "q-c36ca0be", "category": "python", "topic": "pandas data cleaning", "prompt": "Can you explain how to use the `groupby` method for aggregating data in pandas?"}
+{"id": "q-c3c61336", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How does garbage collection impact application performance, and what strategies can I use to mitigate its effects?"}
+{"id": "q-c43e7bdf", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "What is polymorphism in object-oriented programming, and how does it help in coding?"}
+{"id": "q-c4aeb171", "category": "sql_systems", "topic": "REST API design", "prompt": "How can I effectively handle versioning in a REST API to maintain backward compatibility?"}
+{"id": "q-c4e0705a", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Can you describe a scenario where the use of a modal dialog might actually hinder accessibility rather than enhance it?"}
+{"id": "q-c5acce78", "category": "debugging", "topic": "off-by-one errors", "prompt": "How can you spot an off-by-one error in a piece of code that involves array slicing in Python?"}
+{"id": "q-c5c97ce1", "category": "sql_systems", "topic": "REST API design", "prompt": "How do I ensure that my REST API is scalable and can handle a large number of requests?"}
+{"id": "q-c6314968", "category": "sql_systems", "topic": "database indexing", "prompt": "Are there situations where it is more beneficial to avoid using an index entirely? If so, what are they?"}
+{"id": "q-c6621ed0", "category": "javascript_react", "topic": "React hooks and state", "prompt": "Can you explain the difference between useState and useReducer hooks in React?"}
+{"id": "q-c671e6b4", "category": "python", "topic": "data structures and algorithms", "prompt": "What are the fundamental differences between arrays and linked lists?"}
+{"id": "q-c68682e9", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How can I use feedback to refine and improve my step-by-step plan?"}
+{"id": "q-c68dcf01", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "What are some best practices for using Tailwind CSS in large-scale projects to maintain consistency?"}
+{"id": "q-c6bec5df", "category": "math", "topic": "linear algebra with matrices", "prompt": "How do you perform matrix multiplication, and what is the significance of matrix dimensions in this process?"}
+{"id": "q-c6d19615", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "How do you differentiate a trigonometric function like \\( \\sin^2(x) \\)?"}
+{"id": "q-c7be8417", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "How can I use the `@keyframes` rule to create a simple animation in CSS?"}
+{"id": "q-c7ee6cc9", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "Can you explain how to apply visual hierarchy principles when designing a layout with SVG icons?"}
+{"id": "q-c86261c3", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "Can you explain the purpose of Schema.org and how it relates to structured data?"}
+{"id": "q-c86db97f", "category": "sql_systems", "topic": "REST API design", "prompt": "How can you make a REST API more resilient to failures and prevent overloading your server?"}
+{"id": "q-c88ae15e", "category": "sql_systems", "topic": "shell scripting", "prompt": "How do you handle error checking in a shell script to make sure commands run successfully?"}
+{"id": "q-c89771ae", "category": "sql_systems", "topic": "Docker basics", "prompt": "How does Docker handle environment variables?"}
+{"id": "q-c8d19324", "category": "debugging", "topic": "race conditions", "prompt": "What is the difference between a race condition and a deadlock?"}
+{"id": "q-c8dc953f", "category": "python", "topic": "file I/O and parsing", "prompt": "What are some best practices for parsing JSON files in Python?"}
+{"id": "q-c98054c7", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What are the steps to configure Jest in a continuous integration (CI) pipeline for automated testing?"}
+{"id": "q-ca6fab1e", "category": "sql_systems", "topic": "REST API design", "prompt": "What is the role of URLs in REST API design and how should they be structured?"}
+{"id": "q-cb26c7e6", "category": "reasoning", "topic": "logic puzzles", "prompt": "Could you explain the concept of backtracking in solving recursive logic puzzles?"}
+{"id": "q-cb2a09e3", "category": "sql_systems", "topic": "git workflows", "prompt": "What are some best practices for maintaining a clean git history in a team environment?"}
+{"id": "q-cb3a9a8e", "category": "debugging", "topic": "race conditions", "prompt": "In a multithreaded environment, how can I determine if a race condition is occurring in my application?"}
+{"id": "q-cb5a67e9", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "How do SQL joins work with aggregation functions, and what are some common examples?"}
+{"id": "q-cbf47f74", "category": "javascript_react", "topic": "async/await and promises", "prompt": "Can you explain the concept of \"microtask\" and how it relates to async/await and the JavaScript event loop?"}
+{"id": "q-cc2f5e10", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How can I integrate a \"Back to Top\" button in a modal dialog to improve navigation for users who have scrolled down the page?"}
+{"id": "q-ccb89731", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "How does the fundamental theorem of calculus extend to multivariable functions?"}
+{"id": "q-cd09ca5b", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Can you show me an example of a multi-part form data handling in Flask?"}
+{"id": "q-ce7a6e8a", "category": "sql_systems", "topic": "Docker basics", "prompt": "Can you explain the difference between a Docker image, container, and daemon?"}
+{"id": "q-ce9ead9d", "category": "sql_systems", "topic": "Docker basics", "prompt": "How does Docker utilize the concept of layers in its images?"}
+{"id": "q-ceafe06e", "category": "debugging", "topic": "off-by-one errors", "prompt": "Can you explain how an off-by-one error affects the calculation of indices in an array?"}
+{"id": "q-cefaef36", "category": "javascript_react", "topic": "React component design", "prompt": "How do I handle side effects in my React components?"}
+{"id": "q-cfdf6f07", "category": "math", "topic": "linear algebra with matrices", "prompt": "How do you determine if a matrix is invertible, and what does this mean for solving linear systems?"}
+{"id": "q-d00ad5ff", "category": "reasoning", "topic": "logic puzzles", "prompt": "How important is trial and error when it comes to solving logic puzzles, and how can I optimize this process?"}
+{"id": "q-d04fc30f", "category": "debugging", "topic": "CORS and network errors", "prompt": "How can you debug a CORS issue in a complex web application with multiple origins?"}
+{"id": "q-d1386063", "category": "reasoning", "topic": "logic puzzles", "prompt": "What methods can I use to solve logic puzzles that incorporate elements of probability?"}
+{"id": "q-d1ae6817", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What are some common pitfalls when testing React components with Jest, and how can I avoid them?"}
+{"id": "q-d1faad50", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "What are the best practices for optimizing image loading and performance on my website?"}
+{"id": "q-d2115fca", "category": "math", "topic": "number theory", "prompt": "How is the Chinese Remainder Theorem used to solve systems of congruences?"}
+{"id": "q-d2244920", "category": "python", "topic": "file I/O and parsing", "prompt": "Can you discuss the differences between synchronous and asynchronous file I/O operations in Node.js and their impact on parsing large files?"}
+{"id": "q-d2c8edff", "category": "reasoning", "topic": "step-by-step planning", "prompt": "What should I do if I encounter unexpected obstacles during the implementation of a step-by-step plan?"}
+{"id": "q-d2d0190e", "category": "sql_systems", "topic": "REST API design", "prompt": "Can you describe the differences between synchronous and asynchronous REST API design?"}
+{"id": "q-d30b20a4", "category": "debugging", "topic": "race conditions", "prompt": "What are some best practices for designing concurrent systems that minimize the likelihood of race conditions?"}
+{"id": "q-d3c41400", "category": "math", "topic": "geometry and trigonometry", "prompt": "Explain the concept of trigonometric identities and their significance in simplifying calculations."}
+{"id": "q-d3fcc723", "category": "debugging", "topic": "off-by-one errors", "prompt": "In what scenarios are off-by-one errors particularly common, especially in dynamic programming solutions?"}
+{"id": "q-d44f0b73", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How do you optimize a component that frequently updates its state?"}
+{"id": "q-d4c7fc80", "category": "sql_systems", "topic": "git workflows", "prompt": "What is Git bisect, and how can it help with debugging?"}
+{"id": "q-d53a4097", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "How can I prevent the user from interacting with the main content of a web page when a modal dialog is active?"}
+{"id": "q-d57b5622", "category": "math", "topic": "algebra word problems", "prompt": "How can we set up an algebraic equation to find the break-even point in a business scenario where fixed costs, variable costs, and revenue per unit are given?"}
+{"id": "q-d5f0cd6d", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "Can you explain the difference between Flask and FastAPI when it comes to routing?"}
+{"id": "q-d61641f6", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are the best practices for optimizing the performance of a shell script?"}
+{"id": "q-d6578ef9", "category": "python", "topic": "regular expressions", "prompt": "Can you explain the difference between greedy and lazy matching in regular expressions?"}
+{"id": "q-d6f7ba41", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "What are some best practices for organizing a large Flask project with multiple APIs?"}
+{"id": "q-d75cf656", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How do you ensure that SVG icons remain clear and understandable when their visual hierarchy is being adjusted?"}
+{"id": "q-d7b7fe89", "category": "reasoning", "topic": "comparing two technical options", "prompt": "Can you explain the differences in the learning curves between Option A and Option B for a new developer?"}
+{"id": "q-d7ba0319", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "Can you explain the difference between using global middleware and route-specific middleware in Express.js?"}
+{"id": "q-d7c5bbeb", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How do I handle side effects in a React component with hooks?"}
+{"id": "q-d7f72ecc", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "Is it possible to have multiple modals open simultaneously, or is it recommended to always close the previous one before opening a new one?"}
+{"id": "q-d83a8359", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "Can navigation menus be made dynamic to adapt to different mobile device orientations without requiring a page reload?"}
+{"id": "q-d857dfb9", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "How do you effectively implement responsive navigation menus for mobile devices?"}
+{"id": "q-d8ade6ef", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What is the difference between CPU-bound and I/O-bound bottlenecks, and how do I address them?"}
+{"id": "q-d8cd90d4", "category": "sql_systems", "topic": "git workflows", "prompt": "What strategies can be used to manage a large number of branches in a git workflow?"}
+{"id": "q-d931623d", "category": "debugging", "topic": "build and dependency errors", "prompt": "Can you explain what causes a build to fail because of a circular dependency and how to fix it?"}
+{"id": "q-d9691d52", "category": "python", "topic": "data structures and algorithms", "prompt": "How do balanced binary search trees ensure O(log n) search, insertion, and deletion operations?"}
+{"id": "q-d9694f3f", "category": "python", "topic": "async programming", "prompt": "What are the differences between `asyncio` and `uvloop` as event loops in Python?"}
+{"id": "q-daa8b850", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How do these two libraries handle concurrent programming differently?"}
+{"id": "q-daedafe1", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "How would you explain polymorphism to a complete beginner?"}
+{"id": "q-db93a242", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "Can you describe a scenario in JavaScript where a memory leak might be challenging to identify and resolve?"}
+{"id": "q-db966a57", "category": "debugging", "topic": "memory leaks in JavaScript", "prompt": "How can developers detect memory leaks in a JavaScript application?"}
+{"id": "q-dbaaba57", "category": "sql_systems", "topic": "shell scripting", "prompt": "In what ways can I use loops and iterations to automate repetitive tasks in a shell script?"}
+{"id": "q-dbfe5277", "category": "javascript_react", "topic": "React hooks and state", "prompt": "Can you provide an example of a useState hook that incorporates complex data structures, such as arrays and objects, in React?"}
+{"id": "q-dc007616", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "What are the key differences between CSS animations and CSS transitions?"}
+{"id": "q-dc1e4fbb", "category": "python", "topic": "file I/O and parsing", "prompt": "What's the best practice for handling binary file I/O in Java?"}
+{"id": "q-dc9721e1", "category": "web_design", "topic": "web performance (images, fonts, lazy loading)", "prompt": "How does the Critical Rendering Path affect the performance of fonts and images, and how can I measure its impact?"}
+{"id": "q-dcb6b678", "category": "python", "topic": "async programming", "prompt": "What tools or libraries are available for debugging asynchronous JavaScript code?"}
+{"id": "q-dcdfac35", "category": "reasoning", "topic": "comparing two technical options", "prompt": "What are the long-term support implications of these two software licensing options?"}
+{"id": "q-dd375a37", "category": "sql_systems", "topic": "REST API design", "prompt": "Can you explain how to structure the endpoints for a RESTful API to maintain uniformity and intuitive usage?"}
+{"id": "q-dd3f294c", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "What are the fundamental principles of visual hierarchy in SVG design?"}
+{"id": "q-dd918326", "category": "javascript_react", "topic": "async/await and promises", "prompt": "How does error handling work with async/await compared to promises, particularly using try/catch blocks?"}
+{"id": "q-de84c4ed", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "Can I use JSON-LD, Microdata, or RDFa for structured data, and what are the differences?"}
+{"id": "q-defbdf0d", "category": "reasoning", "topic": "logic puzzles", "prompt": "What are some common logical fallacies to watch out for when solving puzzles involving deductive reasoning?"}
+{"id": "q-df1c5b0c", "category": "javascript_react", "topic": "testing with Jest", "prompt": "Can you show me how to use Jest's mocking capabilities to test a component that makes API calls?"}
+{"id": "q-df79bb49", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "Can you explain the difference between the hero section and the feature section on a landing page?"}
+{"id": "q-dfd231ee", "category": "python", "topic": "pandas data cleaning", "prompt": "What's the best approach to handle outliers in a pandas DataFrame?"}
+{"id": "q-e08c1186", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What is the significance of the second derivative in understanding the concavity and inflection points of a function?"}
+{"id": "q-e09d3ebc", "category": "sql_systems", "topic": "git workflows", "prompt": "What is the 'git rebase' command and how does it fit into the git workflow?"}
+{"id": "q-e0a2a58a", "category": "sql_systems", "topic": "database indexing", "prompt": "Can you illustrate how a B-tree index functions in a database system?"}
+{"id": "q-e224d3a6", "category": "sql_systems", "topic": "database indexing", "prompt": "What are the best practices for indexing in a NoSQL database, given the differences from traditional SQL databases?"}
+{"id": "q-e294b6e9", "category": "python", "topic": "data structures and algorithms", "prompt": "How does the Big O notation help in analyzing the time complexity of algorithms?"}
+{"id": "q-e2b10ffd", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "How does the 'fr' unit in CSS Grid help in creating fluid layouts?"}
+{"id": "q-e3289577", "category": "math", "topic": "number theory", "prompt": "How are prime numbers distributed within the natural numbers?"}
+{"id": "q-e33c83f8", "category": "debugging", "topic": "reading a stack trace", "prompt": "What differences should I look for between native stack traces and managed stack traces in a CLR environment?"}
+{"id": "q-e386be48", "category": "web_design", "topic": "SEO meta tags and structured data", "prompt": "How do changes in Google's search algorithm affect the way structured data is utilized?"}
+{"id": "q-e3ab3d21", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "Can you explain how to integrate a hamburger menu in a mobile application?"}
+{"id": "q-e3ee73c9", "category": "javascript_react", "topic": "React component design", "prompt": "What are the differences between class components and functional components in React, and when should I use each?"}
+{"id": "q-e3f6c2f9", "category": "javascript_react", "topic": "async/await and promises", "prompt": "Can I use async/await with any asynchronous function in JavaScript, or are there restrictions?"}
+{"id": "q-e4ac537d", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "What role does the universal selector (*) play in CSS specificity?"}
+{"id": "q-e58ebeb0", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "What are some best practices for organizing CSS variables for a scalable dark mode theme?"}
+{"id": "q-e5aea587", "category": "javascript_react", "topic": "React component design", "prompt": "What is the best way to manage state in a React component?"}
+{"id": "q-e643bf6b", "category": "debugging", "topic": "off-by-one errors", "prompt": "Could you provide an example of an off-by-one error in a matrix traversal?"}
+{"id": "q-e65ef7f6", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are some common mistakes to avoid when structuring sections on a landing page?"}
+{"id": "q-e720d8e9", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "How can I create a responsive SVG icon that maintains its visual hierarchy across different devices?"}
+{"id": "q-e79bb5a0", "category": "sql_systems", "topic": "REST API design", "prompt": "What are some best practices for versioning REST APIs, and why is versioning important?"}
+{"id": "q-e84f6200", "category": "python", "topic": "unit testing with pytest", "prompt": "What are the advantages of using parameterized tests with pytest?"}
+{"id": "q-e864d7f5", "category": "sql_systems", "topic": "REST API design", "prompt": "What are the differences between a stateless and a stateful REST API, and when would you use one over the other?"}
+{"id": "q-e882938c", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "Could you detail the process of creating a custom authentication middleware with JWT tokens in Node.js?"}
+{"id": "q-e8c691fd", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How does the use of proper HTML5 input types contribute to the accessibility of form elements?"}
+{"id": "q-e8eddf5c", "category": "debugging", "topic": "build and dependency errors", "prompt": "How would I identify which part of my code is causing a build error due to a missing dependency?"}
+{"id": "q-e90e1d03", "category": "math", "topic": "number theory", "prompt": "Can you describe the method of using Euler's Totient Function for finding totient values?"}
+{"id": "q-e9ec13ba", "category": "python", "topic": "web APIs with Flask or FastAPI", "prompt": "How can I implement rate limiting in a Flask web API?"}
+{"id": "q-ea119ce4", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "What's the best way to customize Tailwind CSS's default settings for a project's design system?"}
+{"id": "q-eaa0b54a", "category": "debugging", "topic": "build and dependency errors", "prompt": "In a Maven project, how can I ensure that my build process is using the correct versions of dependencies?"}
+{"id": "q-eab24649", "category": "debugging", "topic": "reading a stack trace", "prompt": "How can I filter out irrelevant parts of a stack trace to focus on the error?"}
+{"id": "q-eaf7481b", "category": "web_design", "topic": "responsive layouts with CSS grid and flexbox", "prompt": "What are the advantages of using Flexbox over CSS Grid for simpler layout structures?"}
+{"id": "q-eb0c1506", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What are the best practices for managing focus when dealing with deep nested modals, also known as \"mystery meat navigation\"?"}
+{"id": "q-eb55f393", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "Can you explain the difference between a left outer join and a right outer join?"}
+{"id": "q-eb7b1043", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What are some best practices to avoid CPU bottlenecks in high-load systems?"}
+{"id": "q-ebfe3f86", "category": "sql_systems", "topic": "REST API design", "prompt": "What is the significance of hypermedia links in the context of REST API design, and how do they improve API usability?"}
+{"id": "q-ec16cea6", "category": "sql_systems", "topic": "database indexing", "prompt": "How do I rebuild or reorganize indexes in SQL Server to improve performance?"}
+{"id": "q-ed210fce", "category": "debugging", "topic": "performance bottlenecks", "prompt": "What are the best practices for performance testing an application to identify bottlenecks?"}
+{"id": "q-ed56f31c", "category": "debugging", "topic": "null and undefined bugs", "prompt": "What are the implications of passing `null` or `undefined` as arguments to functions that expect a specific type?"}
+{"id": "q-ed8a4ba3", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "How can I rate limit incoming requests in a Node.js server using middleware?"}
+{"id": "q-edf2aa80", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "What are window functions in SQL, and how do they differ from regular aggregation functions?"}
+{"id": "q-ee58e988", "category": "math", "topic": "calculus derivatives and integrals", "prompt": "What are partial derivatives and how are they used in multivariable calculus?"}
+{"id": "q-ee6bdd6b", "category": "sql_systems", "topic": "git workflows", "prompt": "What are the main types of git workflows commonly used in collaborative projects?"}
+{"id": "q-eebb40f1", "category": "web_design", "topic": "navigation menus and mobile behavior", "prompt": "What are the best practices for designing navigation menus that are mobile-friendly?"}
+{"id": "q-ef0565b9", "category": "sql_systems", "topic": "database indexing", "prompt": "How do I determine the best column to index in my database?"}
+{"id": "q-ef3a3678", "category": "python", "topic": "data structures and algorithms", "prompt": "Can you describe the concept of amortized analysis and its relevance in data structures?"}
+{"id": "q-ef72c989", "category": "javascript_react", "topic": "async/await and promises", "prompt": "How do you handle multiple asynchronous operations that need to run in parallel with async/await?"}
+{"id": "q-f0d4248b", "category": "web_design", "topic": "Tailwind CSS utility patterns", "prompt": "How does Tailwind CSS's utility-first pattern improve maintainability for larger projects?"}
+{"id": "q-f1aeaf64", "category": "javascript_react", "topic": "Node.js servers and middleware", "prompt": "What are the fundamental differences between HTTP and HTTPS protocols in Node.js servers?"}
+{"id": "q-f1b6e45e", "category": "math", "topic": "number theory", "prompt": "What is the RSA algorithm, and how does it utilize principles of number theory for encryption?"}
+{"id": "q-f1e37cad", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "What role does color play in the visual hierarchy of SVG icons?"}
+{"id": "q-f209ae85", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "What are the advantages of using CSS variables for theming compared to other methods?"}
+{"id": "q-f27be9b5", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "How does TypeScript's variance concept (Covariance and Contravariance) impact the use of generics?"}
+{"id": "q-f3921d42", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "How do I specify the timing function for a CSS transition or animation?"}
+{"id": "q-f42bb2a7", "category": "web_design", "topic": "SVG icons and visual hierarchy", "prompt": "What are some best practices for layering SVG elements to establish visual hierarchy?"}
+{"id": "q-f462a7c4", "category": "debugging", "topic": "build and dependency errors", "prompt": "What are the potential issues with circular dependencies in a Node.js project and how can they be resolved?"}
+{"id": "q-f496ddf2", "category": "debugging", "topic": "CORS and network errors", "prompt": "What steps would you take to avoid CORS errors when developing a frontend application that consumes a backend service?"}
+{"id": "q-f520a9f4", "category": "math", "topic": "number theory", "prompt": "How is the Chinese Remainder Theorem applied in solving systems of linear congruences?"}
+{"id": "q-f581a7c3", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "What is the concept of encapsulation, and why is it important in software development?"}
+{"id": "q-f59d4b34", "category": "web_design", "topic": "dark mode theming with CSS variables", "prompt": "Is there a way to use CSS variables to dynamically change the theme of a webpage without reloading it?"}
+{"id": "q-f616c0ab", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "What are some best practices for structuring the copywriting on a landing page to guide visitors toward a specific action?"}
+{"id": "q-f6a3f7fc", "category": "javascript_react", "topic": "testing with Jest", "prompt": "What are some best practices for structuring and organizing tests in Jest to maintain a clean and understandable codebase?"}
+{"id": "q-f6bee076", "category": "math", "topic": "algebra word problems", "prompt": "In a word problem involving a mixture of two solutions, how can we create an equation to determine the ratio of the two solutions if we know their individual concentrations and the desired concentration of the mixture?"}
+{"id": "q-f75f3fc6", "category": "debugging", "topic": "race conditions", "prompt": "How can I prevent race conditions in a multithreaded application?"}
+{"id": "q-f76e0544", "category": "python", "topic": "data structures and algorithms", "prompt": "What is the worst-case time complexity of QuickSort and how can it be mitigated?"}
+{"id": "q-f8b10a0e", "category": "javascript_react", "topic": "React hooks and state", "prompt": "How can I optimize performance when frequently updating state with useState in a React component?"}
+{"id": "q-f8f3eb9c", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are ARIA (Accessible Rich Internet Applications) roles, and how can they be applied to HTML forms?"}
+{"id": "q-f92f4977", "category": "sql_systems", "topic": "REST API design", "prompt": "How do I implement caching in a REST API to improve performance?"}
+{"id": "q-f93ede61", "category": "sql_systems", "topic": "SQL joins and aggregation", "prompt": "How can you use the HAVING clause in SQL, and what is its purpose in combination with GROUP BY?"}
+{"id": "q-f9c5306a", "category": "python", "topic": "async programming", "prompt": "How does async programming benefit the performance of a web application?"}
+{"id": "q-fa0fa6ed", "category": "web_design", "topic": "CSS animations and transitions", "prompt": "Is it possible to use JavaScript to control CSS animations, and if so, how?"}
+{"id": "q-fa157226", "category": "web_design", "topic": "accessible HTML forms", "prompt": "What are some strategies for designing HTML forms that are friendly for screen magnification?"}
+{"id": "q-fa30d1ba", "category": "sql_systems", "topic": "git workflows", "prompt": "What strategies can you recommend for maintaining a clean commit history?"}
+{"id": "q-fa80d19d", "category": "python", "topic": "file I/O and parsing", "prompt": "What is the recommended approach for error handling when parsing large text files in Python?"}
+{"id": "q-faca4e2f", "category": "javascript_react", "topic": "React component design", "prompt": "What are some common patterns for error handling in React components?"}
+{"id": "q-facecd1e", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How do the customization capabilities of these two UI frameworks affect user experience design?"}
+{"id": "q-fb43010a", "category": "python", "topic": "regular expressions", "prompt": "What are some common regex patterns used in web development for form validation?"}
+{"id": "q-fb49bab5", "category": "sql_systems", "topic": "Docker basics", "prompt": "What is Docker and what problem does it solve in software development?"}
+{"id": "q-fb64d3ee", "category": "web_design", "topic": "CSS specificity and cascade debugging", "prompt": "What is the basic concept of CSS specificity in the context of styling conflicts?"}
+{"id": "q-fb6f6c26", "category": "debugging", "topic": "race conditions", "prompt": "What is a race condition in concurrent programming?"}
+{"id": "q-fbe90dcd", "category": "math", "topic": "geometry and trigonometry", "prompt": "How can you use the Law of Cosines to determine the angles and sides of a triangle when given partial information?"}
+{"id": "q-fbf70619", "category": "debugging", "topic": "build and dependency errors", "prompt": "Can you provide guidance on resolving build errors caused by conflicts between different versions of the same dependency?"}
+{"id": "q-fc1cfb1b", "category": "web_design", "topic": "landing page sections and copywriting structure", "prompt": "How can I effectively integrate a hero section into my landing page to capture attention and communicate value immediately?"}
+{"id": "q-fca37117", "category": "debugging", "topic": "null and undefined bugs", "prompt": "How might null or undefined values affect the performance of a JavaScript application, and what are some strategies for optimizing code in this context?"}
+{"id": "q-fca9a2e1", "category": "reasoning", "topic": "step-by-step planning", "prompt": "In what ways can I integrate feedback into my step-by-step planning process?"}
+{"id": "q-fcd5856d", "category": "debugging", "topic": "performance bottlenecks", "prompt": "How can I determine if a performance bottleneck is due to inefficient code or hardware limitations?"}
+{"id": "q-fd31636a", "category": "python", "topic": "async programming", "prompt": "Can you explain the concept of 'promise chaining' in async programming?"}
+{"id": "q-fd350cf2", "category": "reasoning", "topic": "step-by-step planning", "prompt": "How do I prioritize tasks in my planning to optimize the workflow?"}
+{"id": "q-fddc6e6e", "category": "sql_systems", "topic": "shell scripting", "prompt": "What are some tips for debugging a shell script?"}
+{"id": "q-fe0c6db8", "category": "reasoning", "topic": "comparing two technical options", "prompt": "What are the potential integration issues we might face with Option A as opposed to Option B?"}
+{"id": "q-fe26e7af", "category": "debugging", "topic": "build and dependency errors", "prompt": "What is the difference between a build-time and a runtime dependency error, and how can I resolve them?"}
+{"id": "q-fe2cd585", "category": "web_design", "topic": "modal dialogs and focus management", "prompt": "What are some common pitfalls when managing focus in modals, and how can I avoid them?"}
+{"id": "q-fe2d9420", "category": "reasoning", "topic": "comparing two technical options", "prompt": "How does the community support and available resources for Option A measure up against those for Option B?"}
+{"id": "q-fe57e36b", "category": "javascript_react", "topic": "fetch API and error handling", "prompt": "In what ways does the Fetch API provide more powerful error handling than the XMLHttpRequest approach?"}
+{"id": "q-fe865da0", "category": "python", "topic": "data structures and algorithms", "prompt": "How does the choice of data structure impact the time complexity of an algorithm?"}
+{"id": "q-fe94636a", "category": "javascript_react", "topic": "TypeScript types and generics", "prompt": "Can I use generics with conditional types in TypeScript?"}
+{"id": "q-feaaa1d0", "category": "python", "topic": "data structures and algorithms", "prompt": "How does a hash table optimize data retrieval compared to a linear data structure?"}
+{"id": "q-feadcf66", "category": "sql_systems", "topic": "Docker basics", "prompt": "What are the advantages of using Docker for deploying applications?"}
+{"id": "q-fed5fa65", "category": "reasoning", "topic": "explaining a concept simply", "prompt": "Can you describe the concept of overloading methods in a language like Java, with an easy-to-follow example?"}
+{"id": "q-ff045e21", "category": "python", "topic": "unit testing with pytest", "prompt": "Can you show me how to use mocking in pytest to isolate the system under test?"}
+{"id": "q-ff221e93", "category": "math", "topic": "probability and combinatorics", "prompt": "How does the concept of combinations differ from that of permutations?"}
+{"id": "q-ffaa36ab", "category": "web_design", "topic": "accessible HTML forms", "prompt": "How do you ensure that every form control has a descriptive and unique identifier?"}
