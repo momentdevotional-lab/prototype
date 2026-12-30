@@ -13,6 +13,7 @@ pub mod checkpoint_v4;
 pub mod train_transformer;
 pub mod agent;
 pub mod search;
+pub mod webresearch;
 mod reasoning;
 mod coding;
 pub mod data;
@@ -697,6 +698,53 @@ fn web_cmd(args: &[String]) -> ExitCode {
     }
 }
 
+/// Keyless research: `research --query TEXT [--pages N] [--per-source N]` or
+/// `research --url URL` to read one public page.
+fn research_cmd(args: &[String]) -> ExitCode {
+    use webresearch::{fetch::Fetcher, pipeline};
+    let fetcher = match Fetcher::new() {
+        Ok(f) => f,
+        Err(e) => { eprintln!("research: {e}"); return ExitCode::FAILURE; }
+    };
+    if let Some(url) = arg_opt(args, "--url") {
+        return match pipeline::read_url(&fetcher, &url) {
+            Ok((final_url, ex)) => {
+                println!("url:       {final_url}");
+                println!("title:     {}", ex.title);
+                println!("published: {}", ex.published.as_deref().unwrap_or("undated"));
+                println!("canonical: {}", ex.canonical.as_deref().unwrap_or("(none)"));
+                println!("links:     {} found", ex.links.len());
+                println!("chars:     {} (truncated: {})", ex.text.chars().count(), ex.truncated);
+                println!("---");
+                let terms = pipeline::query_terms(&ex.title);
+                println!("{}", pipeline::excerpt_for(&terms, &ex.text, 1200));
+                ExitCode::SUCCESS
+            }
+            Err(e) => { eprintln!("read failed: {e}"); ExitCode::FAILURE }
+        };
+    }
+    let query = match arg_opt(args, "--query").or_else(|| args.first().cloned()) {
+        Some(q) => q,
+        None => { eprintln!("research: --query TEXT or --url URL required"); return ExitCode::FAILURE; }
+    };
+    let mut cfg = webresearch::Config::default();
+    if let Some(v) = arg_opt(args, "--pages").and_then(|v| v.parse().ok()) { cfg.max_pages = v; }
+    if let Some(v) = arg_opt(args, "--per-source").and_then(|v| v.parse().ok()) { cfg.per_source = v; }
+    let report = webresearch::research(&query, &sources_list(), &fetcher, &cfg);
+    println!("query: {query:?}  (research needed: {})", webresearch::needs_research(&query));
+    for (name, n) in &report.sources_ok { println!("source ok:     {name} ({n} candidates)"); }
+    for (name, why) in &report.sources_failed { println!("source failed: {name}: {why}"); }
+    println!("candidates after dedupe: {}", report.candidates);
+    for s in &report.skipped { println!("skipped: {} ({})", s.url, s.reason); }
+    println!("=== evidence ({}) ===", report.evidence.len());
+    print!("{}", webresearch::to_context(&report));
+    if report.evidence.is_empty() { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+}
+
+fn sources_list() -> Vec<Box<dyn webresearch::sources::Source>> {
+    webresearch::default_sources()
+}
+
 fn tool_cmd(args: &[String]) -> ExitCode {
     let raw = match arg_opt(args, "--request").or_else(|| args.first().cloned()) {
         Some(r) => r,
@@ -936,6 +984,7 @@ fn main() -> ExitCode {
     if args.len() > 1 && args[1] == "eval" { return eval_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "harvest" { return harvest_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "web" { return web_cmd(&args[2..]); }
+    if args.len() > 1 && args[1] == "research" { return research_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "tool" { return tool_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "computer" { return computer_cmd(&args[2..]); }
     // An explicit --config path must exist; only the absent-flag case defaults.
