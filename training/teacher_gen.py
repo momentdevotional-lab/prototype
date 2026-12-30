@@ -13,6 +13,7 @@ ap.add_argument("--prompts", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--batch", type=int, default=8)
 ap.add_argument("--max-new", type=int, default=640)
+ap.add_argument("--name", default="microsoft/Phi-4-mini-instruct")
 a = ap.parse_args()
 
 done = set()
@@ -38,7 +39,7 @@ with open(a.out, "a") as out:
         chunk = rows[i:i + a.batch]
         texts = [tok.apply_chat_template(
             [{"role": "system", "content": SYSTEM}, {"role": "user", "content": r["prompt"]}],
-            tokenize=False, add_generation_prompt=True) for r in chunk]
+            tokenize=False, add_generation_prompt=True, enable_thinking=False) for r in chunk]
         enc = tok(texts, return_tensors="pt", padding=True).to("cuda")
         with torch.no_grad():
             gen = model.generate(**enc, max_new_tokens=a.max_new, do_sample=False,
@@ -46,7 +47,7 @@ with open(a.out, "a") as out:
         for r, g in zip(chunk, gen):
             resp = tok.decode(g[enc["input_ids"].shape[1]:], skip_special_tokens=True).strip()
             rec = {"id": r["id"], "category": r["category"], "prompt": r["prompt"],
-                   "response": resp, "teacher_model": "microsoft/Phi-4-mini-instruct"}
+                   "response": resp, "teacher_model": a.name}
             out.write(json.dumps(rec) + "\n")
         out.flush()
         print("done", min(i + a.batch, len(rows)), "/", len(rows), flush=True)

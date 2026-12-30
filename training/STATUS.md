@@ -1,20 +1,18 @@
-# Training status (honest)
+# Training status (updated, honest)
 
 Done:
-- Data: 62 real prompts from the repo's docs (`data/real/`), with teacher answers from
-  Phi-4-mini-instruct (`data/real/teacher_real.jsonl`) and converted to the Rust
-  `train2` schema (`dont-care-ai-rust-v0.1/data/distilled_teacher_v1.jsonl`).
-- Pipeline scripts: `teacher_gen.py`, `train_student.py` (QLoRA, Qwen3.5-4B),
-  `learn_from_mistakes.py` (syntax-check loop), `web_reader.py` (page reader).
-- Qwen3.5-4B QLoRA run was stopped before any checkpoint was written.
+- Real BPE tokenizer (8192 target vocab) trained on teacher text by train_150m.py.
+- 150M-parameter PyTorch model (model150m.py), 149,979,648 parameters, matching config/dcai23m.toml.
+- Teacher answers for 62 repo-doc prompts from BOTH teachers (Phi-4-mini, Qwen3.5-4B).
+  These 124 examples caused memorization, not a useful model. Recorded as a negative result.
+- Question bank generator (gen_questions.py): Phi-4-mini writes ~1,300 unique questions
+  across web design, JS/React, Python, debugging, SQL/systems, math, reasoning.
+- Pipeline: gen_questions -> split (60 held out) -> teacher answers from both teachers -> train_150m.py.
 
-Not done:
-- The Rust model has NOT been trained on these teacher answers. The aborted run
-  left only a partial `runs/teacher-v1` folder.
-- No 200M-parameter config yet. `config/dcai23m.toml` is 150M and was not trained.
-- Learning from Qwen3.5-4B outputs as a second teacher is not done.
-- No web search backend yet; `web_reader.py` only reads URLs.
-- Speed targets are not measured.
+Not done yet:
+- Large teacher answer set and the 150M training run on it (in progress when this was written).
+- Held-out scores for code, debugging, math. None reported yet.
+- Checkpoints are NOT yet in Google Drive. A Colab session ending deletes files in /content.
+- Model runtime tools (Linux sandbox, Chromium, web search) are not built.
 
-Next: train the Rust model on the teacher data, measure held-out loss, then grow to 200M
-only if memory and time allow (f32 Adam state for 200M params is about 3.2 GB).
+Earlier note: the Rust crate in dont-care-ai-rust-v0.1 is unchanged and still has no trained weights.

@@ -1,0 +1,72 @@
+"""150M decoder-only Transformer matching config/dcai23m.toml.
+
+RoPE, RMSNorm, SwiGLU, grouped-query attention, tied embeddings.
+Shapes: vocab 8192, hidden 512, 24 layers, 8 heads (4 KV), FFN 3442, ctx 1024.
+"""
+import math, torch, torch.nn as nn, torch.nn.functional as F
+
+CFG = dict(vocab=8192, dim=512, layers=24, heads=8, kv_heads=4, ffn=3442, ctx=1024)
+
+class RMSNorm(nn.Module):
+    def __init__(self, d, eps=1e-6):
+        super().__init__(); self.w = nn.Parameter(torch.ones(d)); self.eps = eps
+    def forward(self, x):
+        return self.w * x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps)
+
+def rope(x, base=10000.0):
+    b, h, t, d = x.shape
+    half = d // 2
+    freqs = 1.0 / (base ** (torch.arange(0, half, device=x.device).float() / half))
+    ang = torch.outer(torch.arange(t, device=x.device).float(), freqs)
+    cos, sin = ang.cos()[None, None], ang.sin()[None, None]
+    x1, x2 = x[..., :half], x[..., half:]
+    return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+
+class Block(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        d, h, kv = c["dim"], c["heads"], c["kv_heads"]
+        self.h, self.kv, self.hd = h, kv, d // h
+        self.n1, self.n2 = RMSNorm(d), RMSNorm(d)
+        self.q = nn.Linear(d, h * self.hd, bias=False)
+        self.k = nn.Linear(d, kv * self.hd, bias=False)
+        self.v = nn.Linear(d, kv * self.hd, bias=False)
+        self.o = nn.Linear(h * self.hd, d, bias=False)
+        self.gate = nn.Linear(d, c["ffn"], bias=False)
+        self.up = nn.Linear(d, c["ffn"], bias=False)
+        self.down = nn.Linear(c["ffn"], d, bias=False)
+    def forward(self, x):
+        b, t, _ = x.shape
+        y = self.n1(x)
+        q = self.q(y).view(b, t, self.h, self.hd).transpose(1, 2)
+        k = self.k(y).view(b, t, self.kv, self.hd).transpose(1, 2)
+        v = self.v(y).view(b, t, self.kv, self.hd).transpose(1, 2)
+        q, k = rope(q), rope(k)
+        rep = self.h // self.kv
+        k, v = k.repeat_interleave(rep, 1), v.repeat_interleave(rep, 1)
+        a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        x = x + self.o(a.transpose(1, 2).reshape(b, t, -1))
+        y = self.n2(x)
+        return x + self.down(F.silu(self.gate(y)) * self.up(y))
+
+class DCAI150M(nn.Module):
+    def __init__(self, c=CFG):
+        super().__init__()
+        self.emb = nn.Embedding(c["vocab"], c["dim"])
+        self.blocks = nn.ModuleList(Block(c) for _ in range(c["layers"]))
+        self.norm = RMSNorm(c["dim"])
+        self.head = nn.Linear(c["dim"], c["vocab"], bias=False)
+        self.head.weight = self.emb.weight  # tied
+    def forward(self, idx, targets=None):
+        x = self.emb(idx)
+        for blk in self.blocks: x = blk(x)
+        logits = self.head(self.norm(x))
+        loss = None
+        if targets is not None:
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-100)
+        return logits, loss
+
+if __name__ == "__main__":
+    m = DCAI150M()
+    n = sum(p.numel() for p in m.parameters())
+    print(f"params: {n:,}")
