@@ -1,0 +1,62 @@
+{"id": "real-docsrs-String-1707180157", "category": "technical_documentation", "prompt": "What does std::String do and how is it used?"}
+{"id": "real-docsrs-HashMap-2712157473", "category": "technical_documentation", "prompt": "What does std::HashMap do and how is it used?"}
+{"id": "real-docsrs-BTreeMap-4280700144", "category": "technical_documentation", "prompt": "What does std::BTreeMap do and how is it used?"}
+{"id": "real-docsrs-HashSet-2806478909", "category": "technical_documentation", "prompt": "What does std::HashSet do and how is it used?"}
+{"id": "real-docsrs-Rc-1520251221", "category": "technical_documentation", "prompt": "What does std::Rc do and how is it used?"}
+{"id": "real-docsrs-Cell-104790737", "category": "technical_documentation", "prompt": "What does std::Cell do and how is it used?"}
+{"id": "real-docsrs-Option-66951785", "category": "technical_documentation", "prompt": "What does std::Option do and how is it used?"}
+{"id": "real-docsrs-Ordering-2895821823", "category": "technical_documentation", "prompt": "What does std::Ordering do and how is it used?"}
+{"id": "real-docsrs-Iterator-3406029263", "category": "technical_documentation", "prompt": "What does std::Iterator do and how is it used?"}
+{"id": "real-docsrs-Clone-589012413", "category": "technical_documentation", "prompt": "What does std::Clone do and how is it used?"}
+{"id": "real-docsrs-Display-3351749560", "category": "technical_documentation", "prompt": "What does std::Display do and how is it used?"}
+{"id": "real-docsrs-Read-3867535977", "category": "technical_documentation", "prompt": "What does std::Read do and how is it used?"}
+{"id": "real-docsrs-TcpStream-3388027268", "category": "technical_documentation", "prompt": "What does std::TcpStream do and how is it used?"}
+{"id": "real-docsrs-Thread-1517663488", "category": "technical_documentation", "prompt": "What does std::Thread do and how is it used?"}
+{"id": "real-docsrs-Arc-591642283", "category": "technical_documentation", "prompt": "What does std::Arc do and how is it used?"}
+{"id": "real-docsrs-Duration-479021688", "category": "technical_documentation", "prompt": "What does std::Duration do and how is it used?"}
+{"id": "real-docsrs-Path-3083178239", "category": "technical_documentation", "prompt": "What does std::Path do and how is it used?"}
+{"id": "real-docsrs-File-3485146763", "category": "technical_documentation", "prompt": "What does std::File do and how is it used?"}
+{"id": "real-docsrs-Command-2470920250", "category": "technical_documentation", "prompt": "What does std::Command do and how is it used?"}
+{"id": "real-docsrs-From-2568229668", "category": "technical_documentation", "prompt": "What does std::From do and how is it used?"}
+{"id": "real-docsrs-Add-66633471", "category": "technical_documentation", "prompt": "What does std::Add do and how is it used?"}
+{"id": "real-docsrs-Box-1748043707", "category": "technical_documentation", "prompt": "What does std::Box do and how is it used?"}
+{"id": "real-docsrs-RwLock-1906620236", "category": "technical_documentation", "prompt": "What does std::RwLock do and how is it used?"}
+{"id": "real-docsrs-Condvar-2409621026", "category": "technical_documentation", "prompt": "What does std::Condvar do and how is it used?"}
+{"id": "real-docsrs-RefCell-3108821282", "category": "technical_documentation", "prompt": "What does std::RefCell do and how is it used?"}
+{"id": "real-docsrs-BTreeSet-4190702060", "category": "technical_documentation", "prompt": "What does std::BTreeSet do and how is it used?"}
+{"id": "real-docsrs-VecDeque-3642483957", "category": "technical_documentation", "prompt": "What does std::VecDeque do and how is it used?"}
+{"id": "real-docsrs-BinaryHeap-2040365500", "category": "technical_documentation", "prompt": "What does std::BinaryHeap do and how is it used?"}
+{"id": "real-docsrs-PartialOrd-3577492571", "category": "technical_documentation", "prompt": "What does std::PartialOrd do and how is it used?"}
+{"id": "real-docsrs-Ord-581104302", "category": "technical_documentation", "prompt": "What does std::Ord do and how is it used?"}
+{"id": "real-docsrs-IntoIterator-321790726", "category": "technical_documentation", "prompt": "What does std::IntoIterator do and how is it used?"}
+{"id": "real-docsrs-DoubleEndedIterator-2056831294", "category": "technical_documentation", "prompt": "What does std::DoubleEndedIterator do and how is it used?"}
+{"id": "real-docsrs-Send-131058474", "category": "technical_documentation", "prompt": "What does std::Send do and how is it used?"}
+{"id": "real-docsrs-Sync-836689910", "category": "technical_documentation", "prompt": "What does std::Sync do and how is it used?"}
+{"id": "real-docsrs-Sized-2623260392", "category": "technical_documentation", "prompt": "What does std::Sized do and how is it used?"}
+{"id": "real-docsrs-Debug-3883469386", "category": "technical_documentation", "prompt": "What does std::Debug do and how is it used?"}
+{"id": "real-docsrs-Hash-3553535891", "category": "technical_documentation", "prompt": "What does std::Hash do and how is it used?"}
+{"id": "real-docsrs-Write-2587028400", "category": "technical_documentation", "prompt": "What does std::Write do and how is it used?"}
+{"id": "real-docsrs-BufRead-691673772", "category": "technical_documentation", "prompt": "What does std::BufRead do and how is it used?"}
+{"id": "real-docsrs-BufReader-4042466689", "category": "technical_documentation", "prompt": "What does std::BufReader do and how is it used?"}
+{"id": "real-docsrs-BufWriter-2209710177", "category": "technical_documentation", "prompt": "What does std::BufWriter do and how is it used?"}
+{"id": "real-docsrs-TcpListener-3019347720", "category": "technical_documentation", "prompt": "What does std::TcpListener do and how is it used?"}
+{"id": "real-docsrs-Builder-834509811", "category": "technical_documentation", "prompt": "What does std::Builder do and how is it used?"}
+{"id": "real-docsrs-JoinHandle-3826144889", "category": "technical_documentation", "prompt": "What does std::JoinHandle do and how is it used?"}
+{"id": "real-docsrs-Instant-1945512913", "category": "technical_documentation", "prompt": "What does std::Instant do and how is it used?"}
+{"id": "real-docsrs-PathBuf-1130100700", "category": "technical_documentation", "prompt": "What does std::PathBuf do and how is it used?"}
+{"id": "real-docsrs-OpenOptions-2755571352", "category": "technical_documentation", "prompt": "What does std::OpenOptions do and how is it used?"}
+{"id": "real-docsrs-Child-3577941584", "category": "technical_documentation", "prompt": "What does std::Child do and how is it used?"}
+{"id": "real-docsrs-Into-1168675246", "category": "technical_documentation", "prompt": "What does std::Into do and how is it used?"}
+{"id": "real-docsrs-AsRef-1451708860", "category": "technical_documentation", "prompt": "What does std::AsRef do and how is it used?"}
+{"id": "real-docsrs-Mul-2041429671", "category": "technical_documentation", "prompt": "What does std::Mul do and how is it used?"}
+{"id": "real-docsrs-Deref-180041903", "category": "technical_documentation", "prompt": "What does std::Deref do and how is it used?"}
+{"id": "real-docsrs-Index-4263016069", "category": "technical_documentation", "prompt": "What does std::Index do and how is it used?"}
+{"id": "real-docsrs-from_u32-2975571343", "category": "technical_documentation", "prompt": "What does std::from_u32 do and how is it used?"}
+{"id": "real-docsrs-null-4271594457", "category": "technical_documentation", "prompt": "What does std::null do and how is it used?"}
+{"id": "real-docsrs-swap-3592481368", "category": "technical_documentation", "prompt": "What does std::swap do and how is it used?"}
+{"id": "real-distill_sample_general_1", "category": "general", "prompt": "What is the history and significance of the Silk Road?"}
+{"id": "real-distill_sample_general_2", "category": "general", "prompt": "Explain the basic theory of plate tectonics."}
+{"id": "real-distill_sample_coding_1", "category": "coding", "prompt": "How does ownership and borrowing work in Rust? Give a brief example."}
+{"id": "real-distill_sample_coding_2", "category": "coding", "prompt": "Explain the difference between String and &str in Rust."}
+{"id": "real-distill_sample_math_1", "category": "math", "prompt": "Solve for x: 3x + 15 = 45. Explain step by step."}
+{"id": "real-distill_sample_math_2", "category": "math", "prompt": "What is the derivative of f(x) = 3x^2 + 5x with respect to x?"}

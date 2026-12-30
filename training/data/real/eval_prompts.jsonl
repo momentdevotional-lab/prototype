@@ -1,0 +1,9 @@
+{"id": "real-docsrs-Vec-2012928663", "category": "technical_documentation", "prompt": "What does std::Vec do and how is it used?"}
+{"id": "real-docsrs-Result-3325368256", "category": "technical_documentation", "prompt": "What does std::Result do and how is it used?"}
+{"id": "real-docsrs-Mutex-2920657265", "category": "technical_documentation", "prompt": "What does std::Mutex do and how is it used?"}
+{"id": "real-docsrs-Error-2973718020", "category": "technical_documentation", "prompt": "What does std::Error do and how is it used?"}
+{"id": "real-docsrs-LinkedList-1255612682", "category": "technical_documentation", "prompt": "What does std::LinkedList do and how is it used?"}
+{"id": "real-docsrs-Default-2446199684", "category": "technical_documentation", "prompt": "What does std::Default do and how is it used?"}
+{"id": "real-docsrs-UdpSocket-2288295925", "category": "technical_documentation", "prompt": "What does std::UdpSocket do and how is it used?"}
+{"id": "real-docsrs-TryFrom-3312384613", "category": "technical_documentation", "prompt": "What does std::TryFrom do and how is it used?"}
+{"id": "real-docsrs-replace-2149117930", "category": "technical_documentation", "prompt": "What does std::replace do and how is it used?"}
