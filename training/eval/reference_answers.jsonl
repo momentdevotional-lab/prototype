@@ -1,0 +1,28 @@
+{"id": "py-01", "response": "```python\ndef fn(xs):\n    return sum(x for x in xs if x % 2 == 0)\n```"}
+{"id": "py-02", "response": "```python\ndef fn(s):\n    t = ''.join(c.lower() for c in s if c.isalnum())\n    return t == t[::-1]\n```"}
+{"id": "py-03", "response": "```python\ndef fn(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```"}
+{"id": "py-04", "response": "```python\ndef fn(words):\n    d = {}\n    for w in words:\n        d[w] = d.get(w, 0) + 1\n    return d\n```"}
+{"id": "py-05", "response": "```python\ndef fn(nums):\n    if not nums:\n        return None\n    best = nums[0]\n    for n in nums:\n        if n > best:\n            best = n\n    return best\n```"}
+{"id": "py-06", "response": "```python\ndef fn(text):\n    return ' '.join(text.split(' ')[::-1])\n```"}
+{"id": "py-07", "response": "```python\ndef fn(n):\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True\n```"}
+{"id": "py-08", "response": "```python\ndef fn(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\n```"}
+{"id": "py-09", "response": "```python\ndef fn(xs):\n    seen = []\n    for x in xs:\n        if x not in seen:\n            seen.append(x)\n    return seen\n```"}
+{"id": "py-10", "response": "```python\ndef fn(d, prefix=''):\n    out = {}\n    for k, v in d.items():\n        key = f'{prefix}{k}'\n        if isinstance(v, dict):\n            out.update(fn(v, key + '.'))\n        else:\n            out[key] = v\n    return out\n```"}
+{"id": "py-11", "response": "```python\ndef fn(s):\n    return sum(1 for c in s.lower() if c in 'aeiou')\n```"}
+{"id": "py-12", "response": "```python\ndef fn(xs):\n    a = list(xs)\n    for i in range(len(a)):\n        for j in range(len(a) - i - 1):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a\n```"}
+{"id": "m-01", "response": "The speed is 180 / 2.5 = 72. Final answer: 72"}
+{"id": "m-02", "response": "15% of 240 is 36."}
+{"id": "m-03", "response": "3x = 15, so x = 5."}
+{"id": "m-04", "response": "3! = 6."}
+{"id": "m-05", "response": "d/dx x^3 = 3x^2 = 12."}
+{"id": "m-06", "response": "x + y = 50, x - y = 14, so x = 32."}
+{"id": "m-07", "response": "2(12 + w) = 36 gives w = 6, so the area is 12 * 6 = 72."}
+{"id": "m-08", "response": "2^10 = 1024."}
+{"id": "m-09", "response": "40 is 80% of the price, so price = 50."}
+{"id": "m-10", "response": "(4+8+15+16+23+42)/6 = 108/6 = 18."}
+{"id": "w-01", "response": "<nav><ul><li><a href='#'>A</a></li><li><a href='#'>B</a></li><li><a href='#'>C</a></li></ul></nav><main></main>"}
+{"id": "w-02", "response": "<form><input type=\"email\"><input type=\"password\"><button type=\"submit\">Go</button></form>"}
+{"id": "w-03", "response": ".grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }"}
+{"id": "w-04", "response": "<img src='a.png' alt=\"Logo\"><a href='#' target=\"_blank\" rel=\"noopener\">x</a>"}
+{"id": "w-05", "response": "@media (max-width: 600px) { .layout { grid-template-columns: 1fr; } }"}
+{"id": "w-06", "response": "document.getElementById('save').addEventListener('click', () => {});"}

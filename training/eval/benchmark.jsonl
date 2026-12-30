@@ -1,0 +1,28 @@
+{"id": "py-01", "kind": "python", "prompt": "Write a Python function `fn(xs)` that returns the sum of the even numbers in a list.", "tests": "assert fn([1,2,3,4]) == 6\nassert fn([]) == 0\nassert fn([7,9]) == 0"}
+{"id": "py-02", "kind": "python", "prompt": "Write a Python function `fn(s)` that returns True if the string is a palindrome, ignoring case and spaces.", "tests": "assert fn('Never odd or even') is True\nassert fn('abc') is False"}
+{"id": "py-03", "kind": "python", "prompt": "Write a Python function `fn(n)` that returns the nth Fibonacci number, with fib(0)=0 and fib(1)=1.", "tests": "assert fn(0) == 0\nassert fn(1) == 1\nassert fn(10) == 55"}
+{"id": "py-04", "kind": "python", "prompt": "Write a Python function `fn(words)` that returns a dict counting how many times each word appears.", "tests": "assert fn(['a','b','a']) == {'a':2,'b':1}\nassert fn([]) == {}"}
+{"id": "py-05", "kind": "python", "prompt": "Write a Python function `fn(nums)` that returns the largest value, or None for an empty list. Do not use max().", "tests": "assert fn([3,9,2]) == 9\nassert fn([]) is None\nassert fn([-5,-1]) == -1"}
+{"id": "py-06", "kind": "python", "prompt": "Write a Python function `fn(text)` that returns the words reversed in order: 'ab cd' gives 'cd ab'.", "tests": "assert fn('ab cd') == 'cd ab'\nassert fn('one') == 'one'"}
+{"id": "py-07", "kind": "python", "prompt": "Write a Python function `fn(n)` that returns True if n is prime.", "tests": "assert fn(2) is True\nassert fn(1) is False\nassert fn(97) is True\nassert fn(91) is False"}
+{"id": "py-08", "kind": "python", "prompt": "Write a Python function `fn(a, b)` that returns the greatest common divisor of two integers, without importing libraries.", "tests": "assert fn(12, 18) == 6\nassert fn(7, 5) == 1"}
+{"id": "py-09", "kind": "python", "prompt": "Write a Python function `fn(xs)` that removes duplicates from a list, keeping the first occurrence order.", "tests": "assert fn([1,2,1,3,2]) == [1,2,3]\nassert fn([]) == []"}
+{"id": "py-10", "kind": "python", "prompt": "Write a Python function `fn(d)` that flattens a nested dict with dotted keys: {'a': {'b': 1}} becomes {'a.b': 1}.", "tests": "assert fn({'a': {'b': 1}, 'c': 2}) == {'a.b': 1, 'c': 2}\nassert fn({}) == {}"}
+{"id": "py-11", "kind": "python", "prompt": "Write a Python function `fn(s)` that returns the number of vowels (a, e, i, o, u) in a string, case-insensitive.", "tests": "assert fn('Hello World') == 3\nassert fn('xyz') == 0"}
+{"id": "py-12", "kind": "python", "prompt": "Write a Python function `fn(xs)` that sorts a list of integers ascending using bubble sort, returning a new list.", "tests": "assert fn([3,1,2]) == [1,2,3]\nassert fn([]) == []\nassert fn([5,5,-1]) == [-1,5,5]"}
+{"id": "m-01", "kind": "math", "prompt": "A train travels 180 km in 2.5 hours. What is its average speed in km/h? Give the final number.", "answer": 72}
+{"id": "m-02", "kind": "math", "prompt": "What is 15% of 240? Give the final number.", "answer": 36}
+{"id": "m-03", "kind": "math", "prompt": "Solve for x: 3x + 7 = 22. Give the final number.", "answer": 5}
+{"id": "m-04", "kind": "math", "prompt": "How many distinct ways can 3 books be arranged on a shelf? Give the final number.", "answer": 6}
+{"id": "m-05", "kind": "math", "prompt": "What is the derivative of x^3 at x = 2? Give the final number.", "answer": 12}
+{"id": "m-06", "kind": "math", "prompt": "The sum of two numbers is 50 and their difference is 14. What is the larger number? Give the final number.", "answer": 32}
+{"id": "m-07", "kind": "math", "prompt": "A rectangle has perimeter 36 and length 12. What is its area? Give the final number.", "answer": 72}
+{"id": "m-08", "kind": "math", "prompt": "What is 2 to the power of 10? Give the final number.", "answer": 1024}
+{"id": "m-09", "kind": "math", "prompt": "If a shirt costs 40 dollars after a 20% discount, what was the original price in dollars? Give the final number.", "answer": 50}
+{"id": "m-10", "kind": "math", "prompt": "What is the mean of 4, 8, 15, 16, 23, 42? Give the final number.", "answer": 18}
+{"id": "w-01", "kind": "web", "prompt": "Write an HTML page with a <nav> element containing a <ul> of three <li> links, and a <main> element.", "must_contain": ["<nav", "<ul", "<main"]}
+{"id": "w-02", "kind": "web", "prompt": "Write an HTML form with an email input of type 'email', a password input, and a submit button.", "must_contain": ["type=\"email\"", "type=\"password\"", "type=\"submit\""]}
+{"id": "w-03", "kind": "web", "prompt": "Write a CSS rule that makes a .grid element a three-column CSS grid with a 16px gap.", "must_contain": ["display: grid", "grid-template-columns", "gap: 16px"]}
+{"id": "w-04", "kind": "web", "prompt": "Write HTML for an image with alt text 'Logo' and a link that opens in a new tab with rel='noopener'.", "must_contain": ["alt=\"Logo\"", "target=\"_blank\"", "rel=\"noopener\""]}
+{"id": "w-05", "kind": "web", "prompt": "Write a responsive CSS media query that applies a single-column layout below 600px.", "must_contain": ["@media", "600px"]}
+{"id": "w-06", "kind": "web", "prompt": "Write a JavaScript snippet that adds a click listener to a button with id 'save' using addEventListener.", "must_contain": ["getElementById('save')", "addEventListener('click'"]}
