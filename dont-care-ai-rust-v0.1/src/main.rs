@@ -24,6 +24,7 @@ pub mod generate;
 pub mod eval;
 pub mod harvest_docs;
 pub mod voice;
+pub mod teacher;
 
 use std::{env, process::ExitCode};
 use std::io::Write;
@@ -987,6 +988,7 @@ fn main() -> ExitCode {
     if args.len() > 1 && args[1] == "research" { return research_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "tool" { return tool_cmd(&args[2..]); }
     if args.len() > 1 && args[1] == "computer" { return computer_cmd(&args[2..]); }
+    if args.len() > 1 && args[1] == "teacher" { return teacher::teacher_cli(&args[2..]); }
     // An explicit --config path must exist; only the absent-flag case defaults.
     let path = match arg_opt(&args, "--config") {
         Some(p) => p,
