@@ -1,6 +1,6 @@
 # Training progress (honest, updated by hand)
 
-Last updated: 2026-12-30 ~22:05 UTC (Colab time), from the log pulled at that check
+Last updated: 2026-12-31 01:49 UTC
 
 ## Session history
 - `dcai-gpu3`: lost early on. Its Qwen answers and checkpoints were never saved.
@@ -17,7 +17,7 @@ Last updated: 2026-12-30 ~22:05 UTC (Colab time), from the log pulled at that ch
 
 ## Stages
 1. Download Phi-4-mini-instruct (7.2 GB): DONE.
-2. Regenerate 723 flagged answers, max 1024 tokens: IN PROGRESS, 224 of 723 at the last log pull, roughly 10 to 16 per minute
+2. Regenerate 723 flagged answers, max 1024 tokens: IN PROGRESS on dcai-gpu6, 20 of 723 at 01:49 UTC (batch 4 after an out-of-memory crash on the first run).
 3. Build verified dataset (`build_dataset.py`): NOT STARTED. Runs after stage 2.
 4. Train 150M model (`train_150m.py`, 2000 steps, checkpoint every 250): NOT STARTED.
 
