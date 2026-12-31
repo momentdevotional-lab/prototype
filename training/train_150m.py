@@ -8,6 +8,7 @@ from tokenizers import Tokenizer, models, trainers, pre_tokenizers, decoders
 from model150m import DCAI150M, CFG
 
 ap = argparse.ArgumentParser()
+ap.add_argument('--resume', type=str, default=None)
 ap.add_argument("--data", nargs="+", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--steps", type=int, default=2000)
