@@ -28,7 +28,7 @@ tok = AutoTokenizer.from_pretrained(a.model)
 tok.padding_side = "left"
 if tok.pad_token is None:
     tok.pad_token = tok.eos_token
-model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float16, device_map="cuda")
+model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32, device_map="auto")
 model.eval()
 
 SYSTEM = ("You are an expert web developer and software engineer. Answer with complete, "
