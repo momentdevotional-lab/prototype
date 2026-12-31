@@ -1,6 +1,6 @@
 # Training progress (honest, updated by hand)
 
-Last updated: 2026-12-31 01:58 UTC
+Last updated: 2026-12-31 02:00 UTC (partial progress, not a finished run)
 
 ## Session history
 - `dcai-gpu3`: lost early on. Its Qwen answers and checkpoints were never saved.
@@ -17,7 +17,7 @@ Last updated: 2026-12-31 01:58 UTC
 
 ## Stages
 1. Download Phi-4-mini-instruct (7.2 GB): DONE.
-2. Regenerate 723 flagged answers, max 1024 tokens: IN PROGRESS on dcai-gpu6, about 108 of 723 at 01:58 UTC. Batch size raised back to 8 at 01:56 (about 10 to 11 per minute, up from about 8 at batch 4). Resumed from the saved rows. Training batch also restored to 8.
+2. Regenerate 723 flagged answers, max 1024 tokens: IN PROGRESS on dcai-gpu6, about 124 of 723 at 02:00 UTC (NOT FINISHED: stages 2 to 4 still running). Batch size raised back to 8 at 01:56 (about 10 to 11 per minute, up from about 8 at batch 4). Resumed from the saved rows. Training batch also restored to 8.
 3. Build verified dataset (`build_dataset.py`): NOT STARTED. Runs after stage 2.
 4. Train 150M model (`train_150m.py`, 2000 steps, checkpoint every 250): NOT STARTED.
 
