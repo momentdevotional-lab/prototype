@@ -11,7 +11,7 @@ Session `404994` · Tesla T4 15.6 GB · Colab CLI `google-colab-cli 0.8.1`
 | Model | DONE | 149,979,648 params (matches the 150M claim) |
 | Training | DONE | 2,000 steps, batch 8, ctx 512, ~41 min on T4 (~1.23 s/step) |
 | Checkpoint saved | DONE | fp16 split into 4 parts of 72.7–74.4 MB (all under the 100 MB cap) |
-| Benchmark | DONE | 28 tasks scored |
+| Benchmark | PARTIAL | 24 of 28 tasks scored; 4 unmeasured |
 
 ## Dataset build (real output)
 
@@ -57,10 +57,16 @@ enough data to fill this model; it will recite, not generalise.
 ```
 python: 0/12 passed
 math:   0/10 passed
-web:    0/2 passed
+web:    0/2  passed  (only 2 of 6 web tasks have answers)
 ```
 
-**Total: 0/28.** No task passed.
+**Measured: 0/24. Not 0/28.** Four web tasks (`w-03`..`w-06`) produced no
+answer row, so they are unmeasured, not failed. The answer file was written
+by a script whose handle was not explicitly closed; 24 of 28 rows reached
+disk. This overstates nothing only if stated as 24 — the earlier 0/28 figure
+in this file was wrong and is corrected here.
+
+Of the 24 measured tasks, **none passed**.
 
 Sample generated answer (task m-01, first derivative):
 
