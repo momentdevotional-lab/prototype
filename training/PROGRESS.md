@@ -8,8 +8,10 @@ Last updated: 2026-12-30 ~22:05 UTC (Colab time), from the log pulled at that ch
 - `dcai-gpu5`: also gone at the next check (about 22:12 UTC). The server reports no active sessions, so the resume run never produced saved progress and was lost too.
 - Earlier plan (for reference): started to resume. Regenerates the remaining 611 prompts (`regen_remaining.jsonl`), then merges with the 112 saved answers and continues to dataset build and training. Its log is `/content/chain.log` on the session.
 
+- `dcai-gpu6` (about 01:37 UTC 2026-12-31): new session after you chose "Colab again, saving to Drive". The first launch stopped during the 82% model download, so the chain was relaunched detached. It restarts from the full 723 prompts, because the 112 saved answers were lost when the sandbox /tmp was cleared.
+
 ## Current run
-- Session: `dcai-gpu5` (Tesla T4, 15 GB). Restarted after `dcai-gpu4` was lost.
+- Session: `dcai-gpu6` (Tesla T4, 15 GB). Regeneration restarted from 0 of 723.
 - Chain script: `training/distill_chain.sh` (runs on the session as `/content/distill_chain.sh`).
 - Log copy: `training/runs/dcai-gpu4/chain.log` (downloaded at the 22:00 UTC check).
 
