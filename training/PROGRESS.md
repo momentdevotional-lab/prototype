@@ -5,7 +5,8 @@ Last updated: 2026-12-30 ~22:05 UTC (Colab time), from the log pulled at that ch
 ## Session history
 - `dcai-gpu3`: lost early on. Its Qwen answers and checkpoints were never saved.
 - `dcai-gpu4`: lost at about 22:05 UTC, when the server reported no active sessions. Last saved progress: 224 of 723 in the log. Only the first 112 regenerated answers were downloaded (`/tmp/regen_partial.jsonl`, not in the repo).
-- `dcai-gpu5`: started to resume. Regenerates the remaining 611 prompts (`regen_remaining.jsonl`), then merges with the 112 saved answers and continues to dataset build and training. Its log is `/content/chain.log` on the session.
+- `dcai-gpu5`: also gone at the next check (about 22:12 UTC). The server reports no active sessions, so the resume run never produced saved progress and was lost too.
+- Earlier plan (for reference): started to resume. Regenerates the remaining 611 prompts (`regen_remaining.jsonl`), then merges with the 112 saved answers and continues to dataset build and training. Its log is `/content/chain.log` on the session.
 
 ## Current run
 - Session: `dcai-gpu5` (Tesla T4, 15 GB). Restarted after `dcai-gpu4` was lost.
