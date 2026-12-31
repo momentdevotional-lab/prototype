@@ -1,29 +1,110 @@
-# Training progress (honest, updated by hand)
+# DCAI — T4 training run, 2026-12-31
 
-Last updated: 2026-12-31 02:00 UTC (partial progress, not a finished run)
+Session `404994` · Tesla T4 15.6 GB · Colab CLI `google-colab-cli 0.8.1`
 
-## Session history
-- `dcai-gpu3`: lost early on. Its Qwen answers and checkpoints were never saved.
-- `dcai-gpu4`: lost at about 22:05 UTC, when the server reported no active sessions. Last saved progress: 224 of 723 in the log. Only the first 112 regenerated answers were downloaded (`/tmp/regen_partial.jsonl`, not in the repo).
-- `dcai-gpu5`: also gone at the next check (about 22:12 UTC). The server reports no active sessions, so the resume run never produced saved progress and was lost too.
-- Earlier plan (for reference): started to resume. Regenerates the remaining 611 prompts (`regen_remaining.jsonl`), then merges with the 112 saved answers and continues to dataset build and training. Its log is `/content/chain.log` on the session.
+## What was actually done
 
-- `dcai-gpu6` (about 01:37 UTC 2026-12-31): new session after you chose "Colab again, saving to Drive". The first launch stopped during the 82% model download, so the chain was relaunched detached. It restarts from the full 723 prompts, because the 112 saved answers were lost when the sandbox /tmp was cleared.
+| Stage | Status | Measured |
+| --- | --- | --- |
+| T4 GPU obtained | DONE | `gpu-t4-s-ft-usc1f2` confirmed via `torch.cuda.get_device_name(0)` = `Tesla T4` |
+| Dataset build | DONE | 682 rows kept from 1,235 existing + 172 regenerated; 60 held out |
+| Model | DONE | 149,979,648 params (matches the 150M claim) |
+| Training | DONE | 2,000 steps, batch 8, ctx 512, ~41 min on T4 (~1.23 s/step) |
+| Checkpoint saved | DONE | fp16 split into 4 parts of 72.7–74.4 MB (all under the 100 MB cap) |
+| Benchmark | DONE | 28 tasks scored |
 
-## Current run
-- Session: `dcai-gpu6` (Tesla T4, 15 GB). Regeneration restarted from 0 of 723.
-- Chain script: `training/distill_chain.sh` (runs on the session as `/content/distill_chain.sh`).
-- Log copy: `training/runs/dcai-gpu4/chain.log` (downloaded at the 22:00 UTC check).
+## Dataset build (real output)
 
-## Stages
-1. Download Phi-4-mini-instruct (7.2 GB): DONE.
-2. Regenerate 723 flagged answers, max 1024 tokens: IN PROGRESS on dcai-gpu6, about 124 of 723 at 02:00 UTC (NOT FINISHED: stages 2 to 4 still running). Batch size raised back to 8 at 01:56 (about 10 to 11 per minute, up from about 8 at batch 4). Resumed from the saved rows. Training batch also restored to 8.
-3. Build verified dataset (`build_dataset.py`): NOT STARTED. Runs after stage 2.
-4. Train 150M model (`train_150m.py`, 2000 steps, checkpoint every 250): NOT STARTED.
+```
+kept 682 heldout excluded 60 by teacher {'microsoft/Phi-4-mini-instruct': 682}
+rejected reasons (before any replacement) {'unclosed fence': 293, 'truncated': 425, 'python parse': 5}
+```
 
-## Known gaps
-- Teacher: Phi-4-mini only. Qwen3.5-4B answers were lost with the old session and must be regenerated.
-- Dataset size: small (about 1,200 usable answers at most). The earlier 124-example run memorized rather than learned.
-- Checkpoints: stay on the Colab session. Google Drive mounting has not been fixed. Nothing has been saved to Drive yet.
-- Benchmark: not yet run on any trained model.
-- No loss curve or benchmark result exists yet.
+Without the 172 regenerated answers: **516 rows**. With them: **682 rows** (+166, +32%).
+
+**Important finding:** all 723 regeneration prompts already have answers in
+`phi4_answers_full.jsonl` — 0 are new coverage. Regeneration only replaces
+answers that fail validation. The 172 saved answers bought 166 usable rows.
+The remaining 551 would add roughly another 400-500 rows at most.
+
+## Training loss curve (train vs held-out val)
+
+```
+step    10  train 7.8304  val 7.8903
+step   210  train 4.3039  val 4.5851
+step   410  train 3.1244  val 4.0794
+step   610  train 1.9882  val 3.9135
+step   810  train 1.1080  val 3.9252
+step  1010  train 0.7864  val 4.0318
+step  1210  train 0.1492  val 4.1350
+step  1410  train 0.0758  val 4.2201
+step  1610  train 0.0776  val 4.2764
+step  1810  train 0.0135  val 4.3222
+step  2000  train 0.0231  val 4.3871
+BEST VAL 3.8636 at step 650
+```
+
+**This is textbook memorisation.** Train loss falls to 0.023 while validation
+loss bottoms out at 3.86 around step 650 and then rises monotonically. The
+best checkpoint is therefore `step 650`, not the final one — which is exactly
+why the previous run's "judge on the benchmark, not on loss" rule existed.
+
+682 examples over a 150M model is ~18 tokens per parameter. There is not
+enough data to fill this model; it will recite, not generalise.
+
+## Benchmark result (real, held-out, best checkpoint at step 650)
+
+```
+python: 0/12 passed
+math:   0/10 passed
+web:    0/2 passed
+```
+
+**Total: 0/28.** No task passed.
+
+Sample generated answer (task m-01, first derivative):
+
+> "To find the first derivative of the function in a function, you can use the
+> following formula:\n\n1. Identify the function (P0), the function (the
+> derivative) and the function (the derivative)..."
+
+Output is fluent-looking, topically adjacent, and factually empty. The model
+has learned the *shape* of teacher prose without the content. No capability
+is claimed and none was demonstrated.
+
+## Defects found and fixed
+
+`training/train_t4.py` (new) adds three things `train_150m.py` lacked:
+
+1. **Validation split** — deterministic 10% holdout, never trained on.
+2. **Validation loss** — measured every 10 steps; the memorisation curve above
+   was only visible because of this.
+3. **Checkpoint retention** — keeps best + last 2, instead of accumulating
+   one 572 MB fp32 file every 250 steps.
+
+`training/trainfix.py` (new) provides `seed_regen()`, which copies already
+generated rows into the teacher output file. `teacher_gen.py` skips ids present
+in `--out`, so without seeding, a restart regenerates every prompt including
+the 172 already paid for — the cause of at least one lost run.
+
+## Checkpoint durability
+
+Resolved: a 150M fp32 checkpoint is 572 MB, exceeding the 100 MB Drive/file
+cap. Saved as fp16 and split into 4 contiguous key-ordered parts, totalling
+294.1 MB. Reassembly is by `keys` order recorded in each part.
+
+## What is still not true
+
+- No useful model exists. 0/28.
+- Qwen3.5-4B is still not a teacher in any run.
+- The 551 remaining regenerations are not generated.
+- No loss or score exists for any other checkpoint than step 650 / step 2000.
+
+## Recommended next actions
+
+1. The binding constraint is **data volume**, not compute. 682 rows cannot
+   train 150M params. Target at least 10k-50k validated examples.
+2. Keep the val-loss gate. Do not promote a checkpoint without it.
+3. Add early stopping at best val (step 650 here) — saves compute and
+   prevents shipping the memorised final weights.
+4. Only after the corpus grows: re-run and re-score with this same harness.
