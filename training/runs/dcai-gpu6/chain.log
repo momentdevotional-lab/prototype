@@ -1,21 +1,9 @@
-[1] download phi4-mini Thu Dec 31 01:40:33 AM UTC 2026
-Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 419.02it/s]
-[2] regenerate 723 flagged answers Thu Dec 31 01:40:33 AM UTC 2026
-todo 723 already 0
+[1] download phi4-mini Thu Dec 31 01:56:19 AM UTC 2026
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 445.94it/s]
+[2] regenerate 723 flagged answers Thu Dec 31 01:56:20 AM UTC 2026
+todo 623 already 100
 [transformers] This model config has set a `rope_parameters['original_max_position_embeddings']` field, to be used together with `max_position_embeddings` to determine a scaling factor. Please set the `factor` field of `rope_parameters`with this ratio instead -- we recommend the use of this field over `original_max_position_embeddings`, as it is compatible with most model architectures.
 [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights:   1%|          | 1/194 [00:02<08:35,  2.67s/it]Loading weights:  20%|██        | 39/194 [00:02<00:07, 19.55it/s]Loading weights:  31%|███       | 60/194 [00:03<00:05, 23.08it/s]Loading weights:  38%|███▊      | 73/194 [00:03<00:04, 25.82it/s]Loading weights:  42%|████▏     | 82/194 [00:04<00:04, 25.66it/s]Loading weights:  46%|████▌     | 89/194 [00:04<00:03, 27.77it/s]Loading weights:  49%|████▉     | 95/194 [00:04<00:03, 28.15it/s]Loading weights:  52%|█████▏    | 100/194 [00:04<00:03, 28.60it/s]Loading weights:  55%|█████▍    | 106/194 [00:04<00:03, 29.13it/s]Loading weights:  58%|█████▊    | 112/194 [00:05<00:02, 29.56it/s]Loading weights:  61%|██████    | 118/194 [00:05<00:02, 32.37it/s]Loading weights:  64%|██████▍   | 124/194 [00:05<00:02, 31.12it/s]Loading weights:  67%|██████▋   | 130/194 [00:05<00:02, 30.90it/s]Loading weights:  70%|███████   | 136/194 [00:05<00:01, 32.54it/s]Loading weights:  73%|███████▎  | 142/194 [00:06<00:01, 32.14it/s]Loading weights:  76%|███████▋  | 148/194 [00:06<00:01, 33.45it/s]Loading weights:  79%|███████▉  | 154/194 [00:06<00:01, 32.46it/s]Loading weights:  82%|████████▏ | 160/194 [00:06<00:01, 31.79it/s]Loading weights:  86%|████████▌ | 166/194 [00:06<00:00, 32.99it/s]Loading weights:  89%|████████▊ | 172/194 [00:06<00:00, 32.41it/s]Loading weights:  92%|█████████▏| 178/194 [00:07<00:00, 33.30it/s]Loading weights:  95%|█████████▍| 184/194 [00:07<00:00, 32.69it/s]Loading weights:  98%|█████████▊| 190/194 [00:07<00:00, 33.50it/s]Loading weights: 100%|██████████| 194/194 [00:07<00:00, 26.05it/s]
-done 4 / 723
-done 8 / 723
-done 12 / 723
-done 16 / 723
-done 20 / 723
-done 24 / 723
-done 28 / 723
-done 32 / 723
-done 36 / 723
-done 40 / 723
-done 44 / 723
-done 48 / 723
-done 52 / 723
-done 56 / 723
+Loading weights:   0%|          | 0/194 [00:00<?, ?it/s]Loading weights:   1%|          | 1/194 [00:02<07:59,  2.48s/it]Loading weights:  20%|██        | 39/194 [00:02<00:07, 20.33it/s]Loading weights:  27%|██▋       | 53/194 [00:03<00:06, 22.04it/s]Loading weights:  32%|███▏      | 62/194 [00:03<00:05, 24.86it/s]Loading weights:  36%|███▌      | 69/194 [00:03<00:04, 26.88it/s]Loading weights:  39%|███▊      | 75/194 [00:03<00:04, 27.76it/s]Loading weights:  41%|████      | 80/194 [00:03<00:04, 26.87it/s]Loading weights:  44%|████▍     | 85/194 [00:04<00:03, 27.33it/s]Loading weights:  46%|████▌     | 89/194 [00:04<00:04, 25.12it/s]Loading weights:  48%|████▊     | 94/194 [00:04<00:03, 26.12it/s]Loading weights:  52%|█████▏    | 100/194 [00:04<00:03, 26.07it/s]Loading weights:  55%|█████▍    | 106/194 [00:04<00:03, 28.36it/s]Loading weights:  58%|█████▊    | 112/194 [00:05<00:03, 26.09it/s]Loading weights:  61%|██████    | 118/194 [00:05<00:02, 27.21it/s]Loading weights:  63%|██████▎   | 123/194 [00:05<00:02, 30.51it/s]Loading weights:  65%|██████▌   | 127/194 [00:05<00:02, 25.57it/s]Loading weights:  67%|██████▋   | 130/194 [00:06<00:03, 20.72it/s]Loading weights:  70%|███████   | 136/194 [00:06<00:03, 18.64it/s]Loading weights:  73%|███████▎  | 142/194 [00:06<00:02, 23.09it/s]Loading weights:  76%|███████▌  | 147/194 [00:06<00:01, 26.36it/s]Loading weights:  78%|███████▊  | 151/194 [00:06<00:01, 24.08it/s]Loading weights:  79%|███████▉  | 154/194 [00:07<00:02, 19.56it/s]Loading weights:  82%|████████▏ | 159/194 [00:07<00:01, 21.64it/s]Loading weights:  84%|████████▎ | 162/194 [00:07<00:01, 20.08it/s]Loading weights:  85%|████████▌ | 165/194 [00:07<00:01, 21.40it/s]Loading weights:  87%|████████▋ | 168/194 [00:07<00:01, 17.68it/s]Loading weights:  89%|████████▊ | 172/194 [00:08<00:01, 16.67it/s]Loading weights:  92%|█████████▏| 178/194 [00:08<00:00, 18.07it/s]Loading weights:  94%|█████████▍| 183/194 [00:08<00:00, 22.34it/s]Loading weights:  96%|█████████▌| 186/194 [00:08<00:00, 23.03it/s]Loading weights:  98%|█████████▊| 190/194 [00:08<00:00, 22.95it/s]Loading weights: 100%|██████████| 194/194 [00:08<00:00, 22.00it/s]
+done 8 / 623
+done 16 / 623
